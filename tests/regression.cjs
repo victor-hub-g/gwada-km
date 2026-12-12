@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
   // Instrumenter uniquement le premier onglet du serveur de test.
   if (file === 'index.html' && url.search === '?moteur') {
     body = body.toString().replace('/* chargement du réseau (une fois',
-      'window.testKm={get S(){return S},get G(){return G},get PL(){return PL},get R(){return R},stopFromPlace,compute,update,drawStops,proText,proRow,kmF};\n$&');
+      'window.testKm={get S(){return S},get G(){return G},get PL(){return PL},get R(){return R},stopFromPlace,compute,update,drawStops,proText,proRow,kmF,drawAlts,selectLeg(key){choiceKey=key}};\n$&');
   }
   res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}).end(body);
 });
@@ -38,7 +38,31 @@ async function engine(page, url) {
     const component = p => G.COMP[G.EA[p.e]];
     const island = component(PL.find(p => p.n === 'Deshaies' && p.k === 0));
     const places = PL.filter(p => p.k === 0 && component(p) === island).map(stopFromPlace);
-    let pairs = 0;
+    let pairs = 0, prices = 0;
+    function comparePrices(stops,n) {
+      const card = document.getElementById('chooseRoute');
+      const saved = {fuel:S.fuel,reps:S.reps,rt:S.rt};
+      S.stops = stops;
+      S.rt = true;
+      S.reps = String(1+n%5);
+      S.fuel = ['sp','go','el'][n%3];
+      const r = compute();
+      for (const leg of r.legs.filter(g => g.AL)) {
+        testKm.selectLeg(leg.key);
+        card.open = true;
+        testKm.drawAlts(r);
+        const shown = card.querySelectorAll('.altCost');
+        if (shown.length !== leg.AL.length) throw Error('Variante manquante');
+        for (const [i,id] of leg.AL.ids.entries()) {
+          const option = compute({[leg.key]:id});
+          const price = option.cost.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+          if (price+' €' !== shown[i].textContent) throw Error('Montant de variante incohérent');
+          prices++;
+        }
+      }
+      card.open = false;
+      Object.assign(S,saved);
+    }
     function check(stops) {
       const title = stops.map(s => s.n).join(' → ');
       function run(list,rt) {
@@ -76,6 +100,7 @@ async function engine(page, url) {
     for (let i=0; i<places.length; i++) {
       for (const b of places.slice(i+1)) {
         check([places[i],b]);
+        comparePrices([places[i],b],pairs);
         pairs++;
       }
     }
@@ -125,7 +150,7 @@ async function engine(page, url) {
     if (compute().total !== 10.5) throw Error('Distance de retour saisie ignorée');
     S.ovrR = '';
     if (compute().total !== 6) throw Error('Retour par défaut incorrect');
-    return {bourgs:places.length,pairs};
+    return {bourgs:places.length,pairs,prices};
   });
 }
 
@@ -153,6 +178,41 @@ async function smoke(browser,url,errors) {
   assert.match(round[1],/€/);
   await p.click('#swap');
   assert.deepEqual(await total(),round);
+  await p.click('#chooseRoute summary');
+  await p.click('[data-way=back]');
+  const another = p.locator('#alts [data-a="1"]');
+  const expected = await another.locator('.altCost').textContent();
+  await another.click();
+  assert.equal(await p.textContent('#cost'), expected);
+  await p.click('[data-way=out]');
+  assert.equal(await p.getAttribute('#alts .on','data-a'),'0');
+  await p.press('#alts .on','ArrowDown');
+  await p.click('[data-way=back]');
+  assert.equal(await p.getAttribute('#alts .on','data-a'),'1');
+  await p.click('#chooseRoute summary');
+  await p.check('#dt');
+  await p.click('#monthly');
+  assert.equal(await p.evaluate(() => document.activeElement.id),'jpm');
+  await p.fill('#jpm','15');
+  await p.fill('#reps','2');
+  const monthly = await p.textContent('#budget');
+  await p.click('#favQuick');
+  await p.fill('#favn','Trajet de test');
+  await p.click('#favs');
+  await p.fill('#favn','Trajet de test');
+  await p.click('#favs');
+  assert.equal(await p.textContent('#favs'),'Remplacer');
+  await p.click('#tcl');
+  await p.fill('#jpm','22');
+  await p.fill('#reps','1');
+  await p.click('#clr');
+  await p.click('#favQuick');
+  await p.click('[data-fl="0"]');
+  assert.equal(await p.textContent('#budget'),monthly);
+  assert.equal(await p.inputValue('#jpm'),'15');
+  assert.equal(await p.inputValue('#reps'),'2');
+  await p.fill('#reps','1');
+  await p.uncheck('#dt');
   await p.click('#fine>summary');
   await p.fill('#ovr','20');
   await p.fill('#ovrR','25,5');
@@ -173,6 +233,13 @@ async function smoke(browser,url,errors) {
   assert.equal(await p.inputValue('#occ'),'1');
   assert.equal(await p.inputValue('#load'),'');
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await p.focus('#hgo');
+  assert.equal(await p.getAttribute('[data-fuel=sp]','aria-pressed'),'true');
+  await p.click('[data-fuel=el]');
+  await p.click('#plaf [data-e=hp]');
+  assert.equal((await p.textContent('#elo')).trim(),'HP');
+  await p.click('#plaf [data-e=hc]');
+  assert.equal((await p.textContent('#elo')).trim(),'HC');
   await p.click('#clr');
   await choose(0,'Pointe-à-Pitre');
   await choose(1,'Grand-Bourg');
@@ -198,6 +265,7 @@ async function smoke(browser,url,errors) {
     p.on('pageerror', e => errors.push(e.message));
     const result = await engine(p,url);
     assert.ok(result.pairs >= 325);
+    assert.ok(result.prices > 0);
     console.log('Allers-retours validés',result);
     await p.close();
     await smoke(browser,url,errors);

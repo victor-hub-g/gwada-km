@@ -278,22 +278,42 @@ select.fld{appearance:auto}
 </style>
 <aside class="panel">
   <section class="itA box" aria-labelledby="tripTitle">
-    <div class="qtitle"><h2 id="tripTitle">Mon trajet</h2><button class="btn" type="button" id="swap"><span aria-hidden="true">⇅</span> Inverser</button></div>
+    <div class="qtitle"><h2 id="tripTitle">Mon trajet</h2><button type="button" class="btn" id="favQuick" aria-label="Mes favoris et enregistrement du trajet" title="Mes favoris et enregistrement du trajet"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 15 9l6.8 1-4.9 4.7 1.2 6.7-6.1-3.1-6.1 3.1 1.2-6.7L2.2 10 9 9Z"/></svg><span>Favoris</span></button><button class="btn" type="button" id="swap"><span aria-hidden="true">⇅</span> Inverser</button></div>
     <p class="qhelp">Cherche un lieu ou touche la carte.</p>
     <ol class="stops" id="stops"></ol>
     <div class="mylx" id="mylx" hidden></div>
     <div class="tgs"><label class="tg"><input type="checkbox" id="rt"><span>Aller-retour</span></label><label class="tg"><input type="checkbox" id="dt"><span>Domicile ↔ travail</span></label></div>
   </section>
   <section class="res empty" id="resc" aria-live="polite">
-    <div class="k" id="rk">Coût estimé du carburant</div>
+    <div class="costHead"><div class="k" id="rk">Coût estimé du carburant</div><span id="scope" hidden></span></div>
     <strong class="basis" id="basis"></strong>
     <div class="big num" id="cost">—</div>
+    <button id="monthly" type="button" hidden aria-controls="jpm">
+      <span><b id="budget"></b> / mois</span><span id="dayCount"></span>
+    </button>
     <div class="kv">
-      <div><b id="lit">—</b><span id="litu">litres</span></div>
       <div><b id="km">—</b><span>km<i class="dsk"> parcourus</i></span></div>
+      <div><b id="lit">—</b><span id="litu">litres</span></div>
       <div><b id="ckm">—</b><span>€ par km</span></div>
     </div>
+    <details class="chooseRoute" id="chooseRoute" hidden>
+      <summary>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 21v-4c0-6-7-5-7-12m-3 3 3-4 4 3m3 10c0-6 7-5 7-12m-3 2 3-3 3 4"/></svg>
+        Comparer les itinéraires
+      </summary>
+      <div class="choiceBody">
+        <div class="choiceDir" id="choiceDir" role="group" aria-label="Sens à comparer" hidden>
+          <button type="button" data-way="out" aria-pressed="true" aria-controls="alts">Aller</button>
+          <button type="button" data-way="back" aria-pressed="false" aria-controls="alts">Retour</button>
+        </div>
+        <select class="fld" aria-label="Tronçon à comparer" id="whichLeg" hidden></select>
+        <p id="routeInfo"></p>
+        <div class="alts" id="alts" role="radiogroup" aria-label="Itinéraires possibles" aria-describedby="routeInfo"></div>
+        <button type="button" id="showMap" class="lnk">Voir le tracé sur la carte</button>
+      </div>
+    </details>
     <div class="ext" id="ext"></div>
+    <button class="pro0" id="restoreFuel" type="button" hidden></button>
     <p id="rnote"></p>
     <button type="button" class="btn" id="issue" hidden></button>
     <div class="row rbtn"><button class="btn" id="copy" type="button">Copier le récap</button><button class="btn" id="copypro" type="button">Copier la facture</button></div><span id="copied" class="sm" role="status"></span>
@@ -302,7 +322,7 @@ select.fld{appearance:auto}
 
   <section class="box itin">
     <div class="bh"><h2>Options du trajet</h2><button class="rz" type="button" id="rzi" aria-label="Réinitialiser les options du trajet" title="Réinitialiser : aller-retour, nombre de trajets, itinéraires choisis (le trajet est gardé)" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4.5 3.8v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    <div class="itB"><div class="alts" id="alts" role="radiogroup" aria-label="Itinéraires possibles" hidden></div>
+    <div class="itB">
     <div class="row r3"><button class="btn" id="add" type="button">+ Étape</button><button class="btn" id="clr" type="button">Effacer</button></div>
     <p class="hint">Pour ajouter un passage, touche la route sur la carte.</p>
     <div class="opts" id="opts">
@@ -395,7 +415,7 @@ select.fld{appearance:auto}
     <p>Gwada Km est un site personnel, gratuit et sans publicité, édité à titre non professionnel. Contact : <a href="mailto:gwadakm@usako.net">gwadakm@usako.net</a>.</p>
     <p>Hébergeur : GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <p>Vie privée : pas de compte, pas de cookie, pas de mesure d'audience, aucun service tiers. Tes réglages, tes favoris et ton carnet de trajets restent dans ton navigateur et ne sont envoyés nulle part ; « Réinitialiser tous les réglages » conserve ton trajet, tes lieux, tes favoris et ton carnet. Pour tout retirer, efface les données du site dans ce navigateur. Ta position, si tu l'actives, sert seulement à placer ton départ, sur ton appareil. Comme tout serveur web, l'hébergeur garde un journal technique des connexions.</p>
-    <p>Les montants affichés sont des estimations, sans valeur contractuelle. Version du 2026-12-12 (v88).</p>
+    <p>Les montants affichés sont des estimations, sans valeur contractuelle. Version du 2026-12-12 (v89).</p>
   </div></details>
 </section>
 <style>
@@ -416,7 +436,7 @@ select.fld{appearance:auto}
   </details>
   <details class="tool" id="tfav"><summary>Mes trajets favoris</summary>
     <ul class="tl" id="favl"></ul>
-    <label class="lab" for="favn">Enregistrer le trajet actuel</label><div class="row"><input class="fld" id="favn" autocomplete="off" placeholder="Nom, ex. Maison → Travail"><button class="btn pri" type="button" id="favs">Enregistrer</button></div><p class="hint" id="favm"></p>
+    <label class="lab" for="favn">Enregistrer le trajet actuel</label><div class="row"><input class="fld" id="favn" maxlength="60" autocomplete="off" placeholder="Nom, ex. Maison → Travail"><button class="btn pri" type="button" id="favs">Enregistrer</button></div><p class="hint">Les étapes, variantes, relevés et fréquences sont gardés. Les prix et le véhicule restent ceux du moment.</p><p class="hint" role="status" id="favm"></p>
   </details>
   <details class="tool" id="tlog"><summary>Carnet de trajets</summary>
     <p class="hint">Pour suivre tes déplacements pro (frais réels, indemnités, facturation).</p>
@@ -463,7 +483,7 @@ select.fld{appearance:auto}
 .covm{background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <div class="undo" id="undo" role="status" aria-live="polite" hidden><span id="undot"></span><button type="button" id="undob">Annuler</button></div>
-<div class="sbar" id="sbar"><button type="button" id="sbtn"><span><b id="sbc">—</b><small id="sbd"></small></span><span class="sgo">Détail ↓</span></button></div>
+<div class="sbar" id="sbar"><button type="button" id="sbtn"><span><b id="sbc">—</b><small id="sbd"></small></span><span class="sgo">Voir le coût</span></button></div>
 
 <style>
 .det{padding-top:8px}.det .cols{columns:2 340px;column-gap:clamp(16px,2.4vw,32px)}.meth{border-top:1px solid var(--line);padding-top:10px}.det p{margin:0 0 10px;font-size:15px}
@@ -473,7 +493,7 @@ select.fld{appearance:auto}
     <p>Réseau : extrait OpenStreetMap du 4 décembre 2026 (Geofabrik) — nationales, départementales, routes communales et rues, environ 4 900 km de voies, sens uniques respectés. La distance est mesurée sur le tracé réel des routes. Un point libre est rattaché à la route carrossable la plus proche ; l'accès restant (piste, sentier) n'est pas compté.</p>
     <p>Noms de rues et repères (stations-service, supermarchés, mairies, pharmacies, écoles…) : OpenStreetMap, extrait du 6 décembre 2026. Ils ne se chargent qu'en zoomant (environ 40 Ko) et peuvent être incomplets.</p>
     <p>L'itinéraire retenu est le plus rapide selon une vitesse moyenne par type de route (80, 65, 55, 45, 35 et 25 km/h, des voies rapides aux chemins), ajustée à la limitation de vitesse quand OpenStreetMap la connaît (extrait du 6 décembre 2026 : 96 % des voies rapides, 86 % des grands axes, 77 % des routes secondaires, peu de petites routes). Une traversée de bourg à 50 compte ainsi moins vite qu'une route à 80. Ton GPS peut choisir un autre trajet : dans « Détail du trajet », tu peux prendre un autre itinéraire pour chaque tronçon, et un retour différent de l'aller. L’aller-retour repasse par les étapes en ordre inverse. Chaque sens a son propre calcul et son propre choix de route. Les variantes nettement plus lentes (plus de 30 % et 5 minutes de temps estimé en plus, ou plus de 20 % et 3 km en plus) restent proposées pour comparer le coût, marquées « déconseillé ». Touche une route sur la carte, grise ou non, pour y passer sans t'arrêter : l'itinéraire devient « personnalisé », à l'aller, au retour ou les deux. Il traverse ce point sans faire demi-tour quand c'est possible sans gros détour ; dans une impasse, ou si continuer allonge trop le trajet, il y fait demi-tour. Pour un vrai aller-retour jusqu'à un lieu, ajoute plutôt une étape.</p>
-    <p>Durée : indicative et hors bouchons. C'est le temps du calcul d'itinéraire (les vitesses ci-dessus), recalé sur le calculateur libre <a href="https://project-osrm.org/">OSRM</a> : sur 93 trajets entre 16 communes, relevés le 7 décembre 2026, l'écart médian est de 2 % et le plus grand de 10 %. Elle ne compte ni le trafic, ni les feux, ni les arrêts : aux heures de pointe, prévois nettement plus. Elle est arrondie à 5 minutes au-delà de 20 minutes.</p>
+    <p>Durée : indicative et hors bouchons. C'est le temps du calcul d'itinéraire (les vitesses ci-dessus), recalé sur le calculateur libre <a href="https://project-osrm.org/">OSRM</a> : sur 93 trajets entre 16 communes, relevés le 7 décembre 2026, l'écart médian est de 2 % et le plus grand de 10 %. Elle ne compte ni le trafic, ni les feux, ni les arrêts : aux heures de pointe, prévois nettement plus. Le comparateur affiche les durées à la minute pour distinguer les variantes. Ailleurs, elles sont arrondies à 5 minutes au-delà de 20 minutes.</p>
     <p>Prix : plafonds fixés chaque mois par arrêté préfectoral, mis à jour sur cette page en début de mois ; une station peut vendre moins cher. Un bandeau prévient si le mois en cours n'est pas encore intégré.</p>
     <p>Relief : altitudes IGN RGE ALTI® 5 m (modèle de terrain issu de levés laser aéroportés ; l'IGN annonce un écart quadratique moyen inférieur à 30 cm sur les zones qui couvrent 99,8 % des routes), relevées tous les 5 m sur le tracé OpenStreetMap, puis gardées tous les 20 m au décimètre. Les ponts et tunnels connus d'OpenStreetMap sont remis à niveau (le modèle de terrain donne le fond du ravin ou le dessus de la colline), de même que les creux et bosses trop brusques pour une route, qui trahissent un ouvrage non répertorié ; les pentes sont plafonnées selon le type de route (12 % sur voie rapide, jusqu'à 32 % sur un chemin). Fond de carte ombré : BD ALTI® 25 m. La consommation est calculée tronçon par tronçon : consommation sur le plat + énergie pour élever la masse en charge (m·g·Δh), avec un rendement moteur supposé de 30 % en essence et 35 % en gazole, et 32 / 36 MJ par litre. En descente, une voiture thermique ne récupère qu'environ 40 % de ce que la même pente lui coûte en montée (80 % pour une hybride), et jamais en dessous de zéro : le moteur tourne peu efficacement, et l'excédent part dans les freins. Ces proportions viennent des consommations simulées par pente du NREL (laboratoire américain de l'énergie, Wood et al., 2014) : une berline thermique y consomme 1,9 fois sa conso du plat à +5 % et encore 0,69 fois à −5 %. Si tu entres ta conso mesurée à la pompe, la part du relief qu'elle contient déjà (selon l'endroit où tu as roulé) est retirée avant d'ajouter celui du trajet. En électrique : rendement de 85 % en montée et 60 % de l'énergie de descente récupérée par le freinage régénératif. Modèle simplifié : il donne des ordres de grandeur, pas une mesure.</p>
     <p>Passagers et chargement : la masse du véhicule compte déjà le conducteur (75 kg). Chaque personne en plus (75 kg) et le chargement pèsent dans les montées (calcul du relief ci-dessus) et ajoutent, sur le plat, 0,15 L/100 km par 100 kg en essence et 0,12 en gazole : valeurs de <a href="https://link.springer.com/doi/10.1007/s11367-009-0127-z">Koffler et Rohde-Brandenburger (2010)</a>, établies sur le cycle NEDC à moteur inchangé. Hybrides : 0,10 L, valeur médiane retenue faute de chiffre publié (Kim et Wallington, 2016, les situent entre thermiques et électriques). Électriques : 0,5 kWh/100 km par 100 kg, dans les fourchettes publiées (0,04 à 0,07 litre équivalent essence, soit environ 0,36 à 0,62 kWh, chez Kim et Wallington ; 0,47 à 1,17 kWh chez Del Pero et al., 2020). Rien n'est ajouté sur le plat pour les deux-roues ni pour les bus, faute de source.</p>
@@ -1158,17 +1178,21 @@ function fitPin(i){const cs=getComputedStyle(i);cv.font=cs.fontWeight+' '+cs.fon
 function drawPx(){let any=false;for(const k in PIN){const i=$(PIN[k]),m=isMod(k);if(document.activeElement!==i)i.value=S.price[k]??'';fitPin(i);any=any||m;
     const tl=i.closest('.pt');tl.classList.toggle('on',S.fuel===k);tl.classList.toggle('mod',m);tl.querySelector('.pl').setAttribute('aria-pressed',String(S.fuel===k))}
   const hp=Math.abs(pn(S.price.el)-P.hp)<1e-6,edited=isMod('el');
+  for(const b of $('plaf').querySelectorAll('[data-e]')){
+    b.setAttribute('aria-pressed',String(!edited&&b.dataset.e===(hp?'hp':'hc')));
+  }
   $('elo').textContent=edited?'':hp?' HP':' HC';
   $('elo').closest('button').title='Électricité, '+(edited?'tarif personnalisé':hp?'tarif heures pleines':'tarif heures creuses');
   $('hmt').innerHTML=any?'<span class="t-l">Prix modifié par toi.</span><span class="t-s"> · modifié par toi.</span>':'<span class="t-l">Choisis ton énergie. Touche le prix pour le modifier.</span><span class="t-s"> · modifiables</span>';$('prst').hidden=!any}
 $('prst').addEventListener('pointerdown',e=>e.preventDefault());
 /* tuile = choix du carburant ; chiffres (et unité) = saisie du prix */
-$('px').addEventListener('click',ev=>{const pw=ev.target.closest('.pinw');if(pw){const i=pw.querySelector('.pin');if(ev.target!==i)i.focus();return}
+$('px').addEventListener('click',ev=>{const pw=ev.target.closest('.pinw');if(pw){const i=pw.querySelector('.pin');if(ev.target!==i)i.focus();const k=i.closest('.pt').dataset.f;if(S.fuel!==k){S.fuel=k;syncFuel();update()}return}
   const b=ev.target.closest('.pl');if(!b)return;const k=b.dataset.fuel;if(S.fuel!==k){S.fuel=k;syncFuel();update()}drawPx()});
 $('prst').onclick=()=>{for(const k in PIN){S.price[k]=defP(k);$(PIN[k]).value=S.price[k]}syncFuel();update()};
 for(const k in PIN){const i=$(PIN[k]);
-  i.addEventListener('focus',()=>{if(S.fuel!==k){S.fuel=k;syncFuel();update()}setTimeout(()=>i.select(),0)});
-  i.addEventListener('input',()=>{S.price[k]=i.value;fitPin(i);if(S.fuel===k)$('price').value=i.value;update()});
+  // Parcourir les champs avec Tab ne change ni l'énergie ni l'estimation.
+  i.addEventListener('focus',()=>setTimeout(()=>{if(document.activeElement===i)i.select()},0));
+  i.addEventListener('input',()=>{S.price[k]=i.value;fitPin(i);if(S.fuel!==k){S.fuel=k;syncFuel()}$('price').value=i.value;update()});
   i.addEventListener('blur',()=>{if(!(pn(i.value)>0)){S.price[k]=defP(k);syncFuel();update()}drawPx()});
   i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()})}
 function applyP(){PLAF.sp=+P.sp;PLAF.go=+P.go;
@@ -1393,8 +1417,14 @@ $('relief').checked=S.relief!==false;$('relief').addEventListener('change',()=>{
 /* clavier ouvert sur téléphone : la barre du bas se retire pour laisser la place au champ et à sa liste */
 function kbOpen(){const a=document.activeElement;return !!a&&a.matches&&matchMedia('(pointer:coarse)').matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=date]),textarea')}
 document.addEventListener('focusin',()=>sbarUpd());document.addEventListener('focusout',()=>setTimeout(sbarUpd,60));
+function tripScope(r){return (S.rt?'Aller-retour':'Aller simple')+(r.reps>1?' × '+r.reps:'')}
 function sbarUpd(){const r=R,full=fig.classList.contains('full'),mob=matchMedia('(max-width:900px)').matches,on=!!(r&&r.ok)&&(full||!resVis)&&!kbOpen();
-  $('sbar').classList.toggle('on',on);$('sbar').dataset.en=S.fuel;if(on){$('sbc').textContent=f(r.cost)+' €';$('sbd').textContent=f(r.total,r.total<100?1:0)+' km · '+f(r.lit,1)+' '+(r.el?'kWh':'L')}}
+  $('sbar').classList.toggle('on',on);$('sbar').dataset.en=S.fuel;
+  if(on){
+    $('sbc').textContent=f(r.cost)+' €';
+    $('sbd').textContent=tripScope(r)+' · '+f(r.total,r.total<100?1:0)+' km'+(r.ferry?' · hors bateau':'');
+  }
+}
 function drawPf(){const r=R,s=$('pf'),w=$('pfw');const legs=r&&r.ok?r.legs.filter(g=>!g.ferry&&g.D&&g.D.length>1):[];
   if(!legs.length){w.hidden=true;return}w.hidden=false;const W2=s.clientWidth,H2=s.clientHeight;if(!W2)return;
   const D=[],Z=[],C=[],marks=[0];let acc=0,zm=0,im=0,cum=0;const sg=(ds,dz)=>!r.rel?r.bm*ds:r.el?r.bm*ds+(dz>0?r.kz*dz:r.kr*dz):Math.max(0,r.bm*ds+r.kz*(dz>0?dz:r.kd*dz));
@@ -1418,10 +1448,27 @@ $('opts').addEventListener('click',ev=>{const b=ev.target.closest('[data-sp]');i
   const v=Math.round(pn(i.value))||(dj?20:1);i.value=String(Math.max(1,Math.min(mx,v+(+b.dataset.d))));i.dispatchEvent(new Event('input',{bubbles:true}))});
 $('dt').checked=!!S.dt;$('jpmw').hidden=!S.dt;bind('jpm','jpm');
 $('dt').addEventListener('change',()=>{S.dt=$('dt').checked;S.dtx=true;$('jpmw').hidden=!S.dt;if(S.dt&&S.stops.length===2){if(LX.dom)S.stops[0]=lxStop('dom');if(LX.trv)S.stops[1]=lxStop('trv');}if(S.dt&&!S.rt){S.rt=true;$('rt').checked=true}drawStops();update();if(S.dt)frameRoute()});
+function vehicleFuel(){
+  if(!S.veh)return '';
+  return S.veh.e==='hr'?'sp':S.veh.e;
+}
+function simulatedFuel(){return !!vehicleFuel()&&vehicleFuel()!==S.fuel}
+$('restoreFuel').onclick=()=>{
+  if(!simulatedFuel())return;
+  S.fuel=vehicleFuel();syncFuel();update();
+};
 function syncFuel(){if(!['sp','go','el'].includes(S.fuel))S.fuel='sp';document.querySelector(`input[name=fuel][value=${S.fuel}]`).checked=true;$('price').value=S.price[S.fuel]??'';
   const el=isEl();$('pu').textContent=el?'€/kWh':'€/L';$('cu').textContent=el?'kWh/100 km':'L/100 km';$('conso').value=el?S.consoEl:S.conso;drawChips();
-  if(el){$('plaf').innerHTML='EDF Guadeloupe au '+esc(duFr(P.edu))+' : <button class="lnk" type="button" data-e="hc">heures creuses '+f(P.hc,4)+'</button> · <button class="lnk" type="button" data-e="hp">heures pleines '+f(P.hp,4)+'</button> €/kWh. Borne publique : prix affiché.';
-    $('plaf').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{S.price.el=f(P[x.dataset.e],4);syncFuel();update()})}
+  if(el){
+    $('plaf').innerHTML='Tarifs EDF Guadeloupe au '+esc(duFr(P.edu))+
+      '<span class="rates">'+['hc','hp'].map(k=>
+        '<button type="button" class="btn" data-e="'+k+'">'+(k==='hc'?'Heures creuses':'Heures pleines')+
+        '<b>'+f(P[k],4)+' €/kWh</b></button>').join('')+'</span>'+
+      'Sur une borne, saisis le prix payé par kWh.';
+    $('plaf').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{
+      S.price.el=f(P[x.dataset.e],4);$('price').value=S.price.el;update();
+    });
+  }
   else{$('plaf').innerHTML='Plafond au '+esc(duFr(P.du))+' : '+f(PLAF[S.fuel])+' €/L. <button class="lnk" type="button" id="rst">Rétablir</button>';
     $('rst').onclick=()=>{S.price[S.fuel]=f(PLAF[S.fuel]);syncFuel();update()}}syncFm();crCalc()}
 document.querySelectorAll('input[name=fuel]').forEach(r=>r.addEventListener('change',()=>{S.fuel=r.value;syncFuel();update()}));
@@ -1441,6 +1488,16 @@ $('tva').value=S.tva||'na';$('tva').addEventListener('change',()=>{S.tva=$('tva'
 
 /* calcul */
 let R=null;const cache=new Map();
+// Limite le nombre de profils et géométries conservés au fil des recherches.
+function cacheRoute(key,value){
+  if(cache.size>=96)cache.delete(cache.keys().next().value);
+  cache.set(key,value);
+}
+function getRoute(key){
+  const value=cache.get(key);
+  cache.delete(key);cache.set(key,value);
+  return value;
+}
 const isEl=()=>S.fuel==='el';
 /* Séparer la géométrie orientée (commune à tous les calculs) des choix de
    l'utilisateur. La clé de réglage |r désigne le retour de cette étape. */
@@ -1449,9 +1506,9 @@ function routesFor(a,b,key,ret){
   const ck='routes|'+edgeKey(a,b);
   if(!cache.has(ck)){
     const first=route(a,b,true);
-    cache.set(ck,first?alts(a,b,first):null);
+    cacheRoute(ck,first?alts(a,b,first):null);
   }
-  const base=cache.get(ck);
+  const base=getRoute(ck);
   if(!base)return null;
   const list=base.slice();
   list.nm=base.nm.map((name,i)=>name||('itinéraire '+(i+1)));
@@ -1477,13 +1534,13 @@ function joinR(P){const pts=[],pc=[];for(const p of P){for(const q of p.pts){con
   const l=P.reduce((a,p)=>a+p.l,0),acc=new Map();for(const [e,f0,f1] of pc){const x=G.REFS[G.ER[e]];if(x)acc.set(x,(acc.get(x)||0)+Math.abs(f1-f0)*G.EL[e])}
   return {t:P.reduce((a,p)=>a+p.t,0),l,pts,pc,roads:[...acc].filter(([x,m])=>m>=800||m>=l*.2).map(([x])=>x).slice(0,5),loose:P.some(p=>p.loose),cu:true}}
 function cust(k,a,b){const V=(S.cu||{})[k];if(!G||!Array.isArray(V)||!V.length)return null;const P=[a,...V.map(viaSn),b],ck='cu|'+P.map(p=>p.e+','+(+p.f).toFixed(5)).join('|');
-  if(cache.has(ck))return cache.get(ck);const parts=[];let sd=0;
-  for(let i=0;i<P.length-1;i++){let q=route(P[i],P[i+1],true,null,sd);if(!q)q=route(P[i],P[i+1],true);if(!q){cache.set(ck,null);return null}
+  if(cache.has(ck))return getRoute(ck);const parts=[];let sd=0;
+  for(let i=0;i<P.length-1;i++){let q=route(P[i],P[i+1],true,null,sd);if(!q)q=route(P[i],P[i+1],true);if(!q){cacheRoute(ck,null);return null}
     if(i<P.length-2){const n0=route(P[i+1],P[i+2],true),w0=n0?waste(q.pc.concat(n0.pc)):0;let bc=n0?q.t+n0.t+VLAM*w0:Infinity,bq=q,bd=0;
       if(!n0||w0>1)for(const d of [1,-1]){const q1=route(P[i],P[i+1],true,null,sd,d),n1=q1&&route(P[i+1],P[i+2],true,null,d);if(n1&&q1.t+n1.t<bc-1e-6){bc=q1.t+n1.t;bq=q1;bd=d}}
       q=bq;sd=bd}
     parts.push(q)}
-  const r=joinR(parts);cache.set(ck,r);return r}
+  const r=joinR(parts);cacheRoute(ck,r);return r}
 /* part du relief dans la conso réelle, selon l'endroit où l'on roule surtout : moyenne pondérée par les km des trajets entre bourgs (voiture de 1 400 kg, 7 L/100 km), calculée avec le modèle de relief ci-dessous */
 const CRX={p:14,m:18,h:25};
 /* masse en charge : véhicule en ordre de marche (conducteur de 75 kg compris) + 75 kg par personne en plus + chargement ; un PTAC (véhicule plein) est pris tel quel */
@@ -1660,28 +1717,42 @@ function update(){
    const k=mKind(),pt=k==='ptac';$('massh').textContent=pt?'PTAC : le véhicule plein, personnes et chargement compris.':k==='essai'?'Machine et pilote, à l’essai : le pilote est compris.':k==='vide'?'Poids à vide de la fiche : la source ne dit pas si le conducteur est compris (±75 kg).':'En ordre de marche, conducteur compris (75 kg) : case G de la carte grise.';
    $('loadh').textContent=pt?'Déjà compris dans le PTAC.':'En charge : '+f(massEff(),0)+' kg.';
    $('occh').textContent=pt?'Sans effet : le PTAC compte le véhicule plein.':occMax()===2?'Pilote compris, passager en plus (75 kg) : 2 au plus.':'Conducteur compris. 75 kg par adulte en plus.'}
-  $('rk').textContent=r.noRoad?'Pas de liaison routière':r.ferry?'Coût des portions routières':u.w;$('repsl').textContent=S.rt?'Nombre d\'allers-retours':'Nombre de trajets';$('resc').dataset.en=S.fuel;$('litu').textContent=u.q==='L'?'litres':'kWh';
+  $('rk').textContent=r.noRoad?'Pas de liaison routière':r.ferry?'Coût des portions routières':u.w;
+  $('restoreFuel').hidden=!simulatedFuel();
+  if(simulatedFuel()){
+    $('restoreFuel').textContent='Simulation avec une autre énergie. Revenir au tarif du véhicule ('+
+      ({sp:'sans-plomb',go:'gazole',el:'électricité'})[vehicleFuel()]+')';
+  }
+  $('scope').hidden=!r.ok;
+  $('scope').textContent=r.ok?tripScope(r):'';
+  $('monthly').hidden=!(S.dt&&r.ok);
+  if(S.dt&&r.ok){
+    $('budget').textContent=f(r.cost*r.jpm)+' €';
+    $('dayCount').textContent=r.jpm+(r.jpm===1?' jour':' jours')+' ›';
+    $('monthly').setAttribute('aria-label','Budget de '+f(r.cost*r.jpm)+' € par mois. Modifier le nombre de jours, actuellement '+r.jpm+'.');
+  }
+  $('repsl').textContent=S.rt?'Nombre d\'allers-retours':'Nombre de trajets';$('resc').dataset.en=S.fuel;$('litu').textContent=u.q==='L'?'litres':'kWh';
   /* frais kilométriques : bloc à part sous un trait, pour ne pas les additionner au carburant (le barème inclut déjà le carburant) */
   const fl=S.fm==='lib'?'Ton tarif : '+(Number.isFinite(r.rate)?f(r.rate,3):'—')+' €/km':CVN[+S.cv||0]+(r.el?', électrique':'')+' · carburant, entretien et assurance compris',flh=S.fm==='lib'?'Frais kilométriques':'Indemnités kilométriques · barème 2026';
   const pro=S.fm==='pro',ht=r.tv?' HT':'';
   const proT=pro?(Number.isFinite(r.frais)?`<div class="pro"><span>Facture : ${f(kmF(r),1)} km × ${t3(r.rate)} €${ht}${r.fft?' + forfait '+f(r.fft)+' €':''}${r.tv?' · TTC (TVA '+f(r.tv,1)+' %) '+f(r.ttc)+' €':''}</span><b>${t3(r.rate)} €${ht}/km · ${f(r.ht)} €${ht}</b></div>`:`<button type="button" class="pro0" id="gotkm"><span aria-hidden="true">＋</span> Ajoute ton tarif au km pour la facture</button>`):'';
   const duT=r.ok&&r.dur>0?`<div class="du"><span>Durée indicative${S.rt?' aller-retour':''}, hors bouchons${r.ferry?' et hors bateau':''}${DJK[DUJ||(NP?1:0)]}${r.reps>1?' <small>pour un '+(S.rt?'aller-retour':'trajet')+'</small>':''}</span><b>${fmtD(r.dur)}</b></div>`:'';
   const govT=r.ok&&!S.veh?
-    '<button type="button" class="pro0" id="gov"><span aria-hidden="true">＋</span> Choisir mon véhicule</button>'+
-    (!r.el&&!S.creal?'<button type="button" class="pro0" id="realLink"><span aria-hidden="true">＋</span> Entrer ma conso réelle</button>':''):'';
+    '<button type="button" class="pro0" id="gov">Choisir mon véhicule</button>'+
+    (!r.el&&!S.creal?'<button type="button" class="pro0" id="realLink">Ma conso réelle</button>':''):'';
   const u_=UN(),avg=r.ok&&r.total>0?r.lit/r.total*100:NaN,on=occN(),pp=on>1&&mKind()!=='ptac'&&!(S.veh&&S.veh.u==='bus');
-  const vT=r.ok&&S.veh&&Number.isFinite(avg)?`<button type="button" class="tb vt" id="gov" title="Changer de véhicule"><span>${esc(S.veh.n)} · moyenne sur ce trajet${r.rel?', relief compris':''} · <i>changer</i></span><b>${vIco(S.veh.u,S.veh.e)}≈ ${f(avg,1)} ${u_.c}</b></button>`:'';
+  const vT=r.ok&&S.veh&&Number.isFinite(avg)?`<button type="button" class="tb vt" id="gov" title="Changer de véhicule"><span>${simulatedFuel()?'Réglages de ':''}${esc(S.veh.n)} · moyenne sur ce trajet${r.rel?', relief compris':''} · <i>changer</i></span><b>${vIco(S.veh.u,S.veh.e)}≈ ${f(avg,1)} ${u_.c}</b></button>`:'';
   const coT=r.ok&&r.co2>0?`<button type="button" class="tb co" title="Autre repère"><span>${coRef(r.co2,coJ(r),r)}${pp?` · ${f(r.co2/on,r.co2/on<10?1:0)} kg par pers.`:''}</span><em class="cop" aria-hidden="true">+</em><span class="sr">Autre repère</span><b>≈ ${nr(r.co2)} kg <small>CO₂e</small></b></button>`:'';
-  $('ext').innerHTML=r.ok?vT+duT+coT+proT+(S.dt?`<div><span>Sur un mois (${r.jpm} jours${S.rt?', aller-retour':''})</span><b>${f(r.cost*r.jpm)} €</b></div>`:'')+(r.pax>1?`<div><span>Coût par personne (÷ ${r.pax})</span><b>${f(r.cost/r.pax)} €</b></div>`:'')+(!pro&&S.fk&&Number.isFinite(r.frais)&&!(S.fm==='bar'&&S.veh&&S.veh.bus)?`<p class="exth">${esc(flh)}</p><div class="ik"><span>${esc(fl)}</span><b>${f(r.frais)} €</b></div>`:'')+govT:'';
+  $('ext').innerHTML=r.ok?vT+duT+coT+proT+(r.pax>1?`<div><span>Coût par personne (÷ ${r.pax})</span><b>${f(r.cost/r.pax)} €</b></div>`:'')+(!pro&&S.fk&&Number.isFinite(r.frais)&&!(S.fm==='bar'&&S.veh&&S.veh.bus)?`<p class="exth">${esc(flh)}</p><div class="ik"><span>${esc(fl)}</span><b>${f(r.frais)} €</b></div>`:'')+govT:'';
   if(!r.ok){['cost','lit','km','ckm'].forEach(i=>$(i).textContent='—');
-    $('basis').textContent=r.problem?'':r.noRoad?'Traversée non estimée':(S.veh?S.veh.n+' · ':'')+f(r.cm||r.conso,1)+' '+u.c+' · '+u.n;
+    $('basis').textContent=r.problem?'':r.noRoad?'Traversée non estimée':(S.veh&&!simulatedFuel()?S.veh.n+' · ':'')+f(r.cm||r.conso,1)+' '+u.c+' · '+u.n;
     $('rnote').textContent=r.problem?'':r.noRoad?'Aucune portion routière à chiffrer. Le billet de bateau n’est pas inclus. Ajoute une étape sur la route ou saisis tes kilomètres au compteur.':!G?'Chargement du réseau routier…':S.dt&&S.stops.length===2?
       'Choisis ton domicile et ton lieu de travail pour estimer le coût du mois.':
       !r.st.length?'Choisis un départ et une arrivée pour obtenir le coût du trajet.':
       S.stops[0]?'Choisis ton arrivée.':'Choisis ton départ.';}
   else{$('cost').textContent=f(r.cost)+' €';$('lit').textContent=f(r.lit,1);$('km').textContent=f(r.total,r.total<100?1:0);
     $('ckm').textContent=f(r.total>0?r.cost/r.total:(r.conso*(1+r.maj/100)+r.cl)/100*r.price,3);
-    $('rnote').textContent=(S.rt?'Aller-retour':'Aller simple')+(r.reps>1?' × '+r.reps:'')+' · '+f(r.cm||r.conso,1)+' '+u.c+(r.cm?' mesurés':'')+(r.maj?' +'+f(r.maj,0)+' %':'')+(r.cl>=.05?' · charge +'+f(r.cl,1)+' '+u.c:'')+' · '+u.n+' à '+f(r.price,r.el?4:2)+' '+u.p+(r.rel&&Math.abs(r.extra)>=.05?' · relief '+(r.extra>=0?'+':'−')+f(Math.abs(r.extra),1)+' '+u.q:'')+(r.ov>0?' · compteur '+meterLabel(r):'')+(S.rt&&r.kmR>0?' · retour en pointillés':'')+(r.ferry?' · bateau non compris':'')+(r.loose?' · sens unique ignoré sur un tronçon (données incomplètes)':'')+(r.grey&&r.grey.length?' · '+(r.grey.length>1?'autres itinéraires':'autre itinéraire')+' en gris sur la carte':'')}
+    $('rnote').textContent=f(r.cm||r.conso,1)+' '+u.c+(r.cm?' mesurés':'')+(r.maj?' +'+f(r.maj,0)+' %':'')+(r.cl>=.05?' · charge +'+f(r.cl,1)+' '+u.c:'')+' · '+u.n+' à '+f(r.price,r.el?4:2)+' '+u.p+(r.rel&&Math.abs(r.extra)>=.05?' · relief '+(r.extra>=0?'+':'−')+f(Math.abs(r.extra),1)+' '+u.q:'')+(r.ov>0?' · compteur '+meterLabel(r):'')+(S.rt&&r.kmR>0?' · retour en pointillés':'')+(r.ferry?' · bateau non compris':'')+(r.loose?' · sens unique ignoré sur un tronçon (données incomplètes)':'')+(r.grey&&r.grey.length?' · '+(r.grey.length>1?'autres itinéraires':'autre itinéraire')+' en gris sur la carte':'')}
   {const pr=r.price,ce=x=>r.ok&&Number.isFinite(x*pr)?f(x*pr)+' €':'—';
   $('legs').innerHTML=r.legs.length?r.legs.map(g=>{const t=`${esc(g.a.n)} → ${esc(g.b.n)}`;
     const cc=v=>Math.round(v.lit*pr*100),lc=r.ok&&g.vs&&Number.isFinite(pr)?Math.min(...g.vs.map(cc)):NaN;
@@ -1703,12 +1774,78 @@ async function copyTxt(txt,out,btn){let ok=false;try{await navigator.clipboard.w
 const today=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const trajet=r=>r.st.map(s=>s.n).join(' → ')+(S.rt?', aller-retour':'')+(r.reps>1?' × '+r.reps:'');
 /* récap partageable : trajet, coût, frais ; lisible tel quel dans WhatsApp, SMS ou mail */
-/* itinéraires possibles : liste à cocher, avec km, dénivelé et coût de chacun aux réglages actuels */
-function drawAlts(r){const w=$('alts');if(!r.ok||!r.alts||r.ov>0){w.hidden=true;w.innerHTML='';return}
-  const k=r.k0,C=r.alts.map((_,i)=>i===r.ai?r:compute({[k]:r.alts.ids[i]})),ct=c=>Math.round(c.cost*100),lo=Math.min(...C.map(ct)),kd=c=>Math.round(c.total*10),sh=Math.min(...C.map(kd)),shc=C.some(c=>ct(c)===lo&&kd(c)===sh);
-  w.hidden=false;w.innerHTML='<p class="alth">'+C.length+' itinéraires pour l’aller'+'</p>'+C.map((c,i)=>{const ch=ct(c)===lo,tg=[i===0?'le plus rapide':'',ch?'le moins cher':'',kd(c)===sh&&!shc?'le plus court':'',r.alts[i].dc?'<span class="dc">déconseillé (bien plus lent)</span>':''].filter(Boolean).join(' · ');
-    return `<button type="button" role="radio" class="alt${i===r.ai?' on':''}" aria-checked="${i===r.ai}" data-a="${i}"><span class="an">${esc(cap(r.alts.nm[i]))}${tg?' <small>'+tg+'</small>':''}</span><span class="ad">${f(c.total,1)} km · ${c.dur>0?fmtD(c.dur*c.reps)+' · ':''}+${f((c.DP+c.DPR)*c.reps,0)} m · <b>${f(c.cost)} €</b>${ct(c)>lo?' <small title="de plus que le moins cher">(+'+f((ct(c)-lo)/100)+' €)</small>':''}</span></button>`}).join('')+
-    (r.rov!=null?`<p class="hint">Totaux aller-retour. Retour inchangé (${esc(r.rov)}), modifiable dans « Détail du trajet ».</p>`:'')+(r.reps>1?`<p class="hint">Totaux pour ${r.reps} ${S.rt?'allers-retours':'trajets'}.</p>`:'')}
+/* Un seul tronçon varie à la fois. Réutiliser les profils de chaque option
+   évite de relancer compute pour chaque ligne du comparateur. */
+let choiceKey='';
+function choiceLegs(r){
+  return r.legs.filter(g=>g.AL&&g.vs&&g.vs.length>1);
+}
+function drawAlts(r){
+  const card=$('chooseRoute'),list=$('alts'),ways=$('choiceDir'),sel=$('whichLeg');
+  const legs=r.ok&&!(r.ov>0)?choiceLegs(r):[];
+  card.hidden=!legs.length;
+  if(!legs.length){
+    card.open=false;choiceKey='';list.replaceChildren();return;
+  }
+  const leg=legs.find(g=>g.key===choiceKey)||legs[0];
+  choiceKey=leg.key;
+  if(!card.open){list.replaceChildren();return}
+  const multi=r.nA>1;
+  ways.hidden=multi||legs.length<2;
+  for(const b of ways.querySelectorAll('button')){
+    b.setAttribute('aria-pressed',String((b.dataset.way==='back')===leg.ret));
+  }
+  sel.hidden=!multi||legs.length<2;
+  if(!sel.hidden){
+    const labels=legs.map(g=>'<option value="'+esc(g.key)+'">'+(g.ret?'Retour':'Aller')+' · '+esc(g.a.n)+' → '+esc(g.b.n)+'</option>').join('');
+    if(sel._opts!==labels){sel.innerHTML=labels;sel._opts=labels}
+    sel.value=leg.key;
+  }
+  card.dataset.direction=leg.ret?'back':'out';
+  list.setAttribute('aria-label',(leg.ret?'Retour':'Aller')+' de '+leg.a.n+' à '+leg.b.n);
+  const scope=r.reps>1?' pour '+r.reps+(S.rt?' allers-retours':' trajets'):S.rt?' aller-retour':'';
+  const keep=multi?'Autres tronçons inchangés.':S.rt?(leg.ret?'Aller inchangé.':'Retour inchangé.'):'';
+  const title=multi?'ce tronçon':leg.ret?'le retour':'l’aller';
+  $('routeInfo').textContent=(ways.hidden&&sel.hidden&&legs.length===1&&r.legs.length>1?
+    leg.a.n+' → '+leg.b.n+'. ':'')+'Distance et durée pour '+title+'. Prix total'+scope+'. '+keep;
+  const rows=leg.vs.map((v,i)=>{
+    const option=leg.O[i];
+    const total=i===leg.ai?r.cost:Math.max(0,r.lit+(v.lit-leg.lit)*r.reps)*r.price;
+    return {i,v,option,total,cents:Math.round(total*100)};
+  });
+  const min=Math.min(...rows.map(x=>x.cents)),max=Math.max(...rows.map(x=>x.cents));
+  const fastest=Math.min(...rows.map(x=>x.option.t)),shortest=Math.min(...rows.map(x=>x.v.l));
+  list.innerHTML=rows.map(({i,v,option,total,cents})=>{
+    const checked=i===leg.ai;
+    const marks=[];
+    if(option.t===fastest)marks.push('Plus rapide');
+    if(cents===min&&min!==max)marks.push('Moins cher');
+    if(v.l===shortest&&!marks.length)marks.push('Plus court');
+    if(option.dc)marks.push('Détour');
+    const name=leg.O.nm[i]||'Itinéraire '+(i+1);
+    const delta=cents-min;
+    return `<button type="button" class="alt${checked?' on':''}" data-a="${i}" role="radio" aria-checked="${checked}" tabindex="${checked?0:-1}">
+      <span class="an">${esc(cap(name))}</span><b class="altCost">${f(total)} €</b>
+      <span class="ad">${f(v.l/1000,1)} km · ≈ ${Math.max(1,Math.round(option.t*KDUR/60))} min · +${f(v.dp,0)} m</span>
+      <span class="altFoot"><small>${marks.join(' · ')}</small>${delta?'<small>+'+f(delta/100)+' €</small>':''}</span>
+    </button>`;
+  }).join('');
+}
+$('chooseRoute').addEventListener('toggle',()=>{
+  if(!R)return;
+  drawAlts(R);
+  if($('chooseRoute').open)$('chooseRoute').scrollIntoView({block:'nearest'});
+});
+$('choiceDir').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-way]');
+  if(!b||!R)return;
+  const leg=choiceLegs(R).find(g=>g.ret===(b.dataset.way==='back'));
+  if(leg){choiceKey=leg.key;drawAlts(R)}
+});
+$('whichLeg').onchange=e=>{choiceKey=e.target.value;drawAlts(R)};
+$('showMap').onclick=()=>{
+  frameRoute();fig.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
+};
 function cap(s){s=String(s||'');return s?s[0].toUpperCase()+s.slice(1):s}
 function vl(r){const a=r.alts?r.alts.nm[r.ai]:'';return r.rov?' ('+(a?'aller '+a+', ':'')+'retour '+r.rov+')':a?' ('+a+')':''}
 /* détail de l'addition, dans « Frais kilométriques et partage » : chaque étape du calcul avec ce qu'elle coûte ou rapporte */
@@ -1721,7 +1858,7 @@ function drawCalc(r){const w=$('calc');if(!r.ok){w.innerHTML='';return}const u=U
   if(r.cl>0)row('Passagers et chargement','+ '+f(r.dM,0)+' kg, soit + '+f(r.cl,2)+' '+u.c+' sur '+km(r.total),'+ '+li(r.total*r.cl/100));
   if(r.rel&&Math.abs(r.extra)>=.005)row('Relief',r.el?'énergie des montées, moins la récupération en descente':'surconsommation des montées, moins l\'économie des descentes',(r.extra<0?'− ':'+ ')+li(Math.abs(r.extra)));
   row(r.el?'Électricité':'Carburant',li(r.lit)+' × '+f(r.price,r.el?4:2)+' '+u.p,eu(r.cost),'st');
-  if(S.dt)row('Sur un mois',eu(r.cost)+' × '+r.jpm+' jours',eu(r.cost*r.jpm));
+  if(S.dt)row('Sur un mois',r.jpm+(r.jpm===1?' jour':' jours')+' · calcul avant arrondi au centime',eu(r.cost*r.jpm));
   if(r.pax>1)row('Partage',eu(r.cost)+' ÷ '+r.pax+' personnes',eu(r.cost/r.pax)+' <small>par pers.</small>');
   if(Number.isFinite(r.frais)&&!(S.fm==='bar'&&S.veh&&S.veh.bus)){const pro=S.fm==='pro',ht=pro&&r.tv?' HT':'';
     if(pro){row('Facture',km(kmF(r))+' × '+t3(r.rate)+' €'+ht+'/km',eu(r.frais)+ht,'st');if(r.fft)row('Forfait',eu(pn(S.fft))+(r.reps>1?' × '+r.reps:''),'+ '+eu(r.fft));
@@ -1731,8 +1868,25 @@ function drawCalc(r){const w=$('calc');if(!r.ok){w.innerHTML='';return}const u=U
       row(r.el?'Reste après électricité':'Reste après carburant',eu(r.frais)+' − '+eu(r.cost)+(S.fm==='bar'?' · le barème couvre aussi entretien, assurance et dépréciation':''),sg(r.frais-r.cost),'bl')}}
   w.innerHTML='<p class="calch">Détail du calcul <small>(valeurs arrondies)</small></p>'+L.join('')}
 $('stops').addEventListener('focusin',()=>{if(G)loadRep()});
-$('alts').addEventListener('click',ev=>{if(!R||!R.k0)return;const k=R.k0,b=ev.target.closest('[data-a]');
-  if(b&&+b.dataset.a!==R.ai){S.av[k]=R.alts.ids[+b.dataset.a];update();frameRoute();$('alts').querySelector('.on')?.focus({preventScroll:true})}});
+function pickRoute(i){
+  if(!R?.ok)return;
+  const leg=choiceLegs(R).find(g=>g.key===choiceKey);
+  if(!leg||i===leg.ai||!leg.O.ids[i])return;
+  S.av[leg.key]=leg.O.ids[i];
+  update();frameRoute();
+  $('alts').querySelector('.on')?.focus({preventScroll:true});
+}
+$('alts').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-a]');if(b)pickRoute(+b.dataset.a);
+});
+$('alts').addEventListener('keydown',ev=>{
+  const b=ev.target.closest('button[data-a]'),n=$('alts').childElementCount;
+  if(!b||!n||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;
+  ev.preventDefault();
+  const step=ev.key==='ArrowDown'||ev.key==='ArrowRight'?1:-1;
+  pickRoute(ev.key==='Home'?0:ev.key==='End'?n-1:(+b.dataset.a+n+step)%n);
+  $('alts').querySelector('.on')?.scrollIntoView({block:'nearest'});
+});
 /* détail du trajet : itinéraire choisi tronçon par tronçon (le retour à part) */
 $('legs').addEventListener('click',ev=>{const b=ev.target.closest('[data-unv]');if(b)unVia(b.dataset.unv,-1)});
 $('legs').addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k;S.av={...(S.av||{}),[k]:s.value};update();frameRoute();
@@ -1767,7 +1921,7 @@ function recap(r){const u=UN(),el=r.el,de=s=>(/^[aeiouyéè]/i.test(s)?'d’':'d
     r.ferry?'Portions routières uniquement, hors bateau.':''],
    [(el?'⚡ Électricité':'⛽ Carburant')+' : '+f(r.cost)+' €',
     f(r.lit,1)+' '+u.q+' '+de(u.n)+' à '+f(r.price,el?4:2)+' '+u.p+' ('+f(r.cm||r.conso,1)+' '+u.c+(r.cm?' mesurés':'')+(r.maj?' +'+f(r.maj,0)+' %':'')+(r.cl>=.05?', charge +'+f(r.cl,1)+' '+u.c:'')+(r.rel&&Math.abs(r.extra)>=.05?', relief '+(r.extra>=0?'+':'−')+f(Math.abs(r.extra),1)+' '+u.q:'')+')',
-    S.veh&&S.veh.n?'Véhicule : '+S.veh.n+(r.dM>0?' · '+(occN()>1?occN()+' personnes':'')+(occN()>1&&loadKg()>0?', ':'')+(loadKg()>0?f(loadKg(),0)+' kg de chargement':''):''):'',
+    S.veh&&S.veh.n?(simulatedFuel()?'Simulation avec les réglages de ':'Véhicule : ')+S.veh.n+(r.dM>0?' · '+(occN()>1?occN()+' personnes':'')+(occN()>1&&loadKg()>0?', ':'')+(loadKg()>0?f(loadKg(),0)+' kg de chargement':''):''):'',
     r.co2>0?'≈ '+nr(r.co2)+' kg de CO2e'+(el?' (électricité de Guadeloupe)':' (production du carburant comprise)')+', '+coRef(r.co2,coJ(r),r)+(occN()>1&&mKind()!=='ptac'&&!(S.veh&&S.veh.u==='bus')?' ; '+f(r.co2/occN(),1)+' kg par personne à bord':''):'',
     r.pax>1?'Soit '+f(r.cost/r.pax)+' € par personne ('+r.pax+' personnes)':'',
     S.dt?'Sur un mois ('+r.jpm+' jours) : '+f(r.cost*r.jpm)+' €':'']];
@@ -1824,17 +1978,27 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thDraw);thA
 /* ---------- outils (menu) ---------- */
 const PUB="https://victor-hub-g.github.io/gwada-km/";
 let T={fav:[],log:[],cmp:{}};try{const o=JSON.parse(localStorage.getItem('gk-tools')||'null');if(o&&typeof o==='object')T={fav:Array.isArray(o.fav)?o.fav:[],log:Array.isArray(o.log)?o.log:[],cmp:o.cmp&&typeof o.cmp==='object'?o.cmp:{}}}catch(e){}
-const tsave=()=>{try{localStorage.setItem('gk-tools',JSON.stringify(T))}catch(e){}};
+const tsave=()=>{try{localStorage.setItem('gk-tools',JSON.stringify(T));return true}catch(e){return false}};
 const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dFr=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
 const nb=x=>String(x).replace(/ | /g,'');
 const flash=(el,s)=>{el.textContent=s;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=''},3000)};
 let tret=null;
 function openTools(){tret=document.activeElement;$('tdr').hidden=false;document.body.classList.add('tdro');$('logd').value=$('logd').value||isoDay(new Date());drawTools();setTimeout(()=>$('tcl').focus(),0)}
-function closeTools(){$('tdr').hidden=true;document.body.classList.remove('tdro');if(tret&&tret.focus)tret.focus()}
+function closeTools(){clearReplace();$('tdr').hidden=true;document.body.classList.remove('tdro');if(tret&&tret.focus)tret.focus()}
 $('tob').onclick=openTools;$('tcl').onclick=closeTools;$('tbk').onclick=closeTools;
+$('favQuick').onclick=()=>{
+  openTools();
+  $('tfav').open=true;
+  requestAnimationFrame(()=>$('tfav').scrollIntoView({block:'start'}));
+};
+$('monthly').onclick=()=>{
+  const field=$('jpm');
+  field.focus({preventScroll:true});field.select();
+  field.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
+};
 /* retours (bug, manque, idée) : par e-mail ; la messagerie de la personne s'ouvre avec le message prêt, rien n'est envoyé sans elle */
-const FBM='gwadakm@usako.net',FBV='2026-12-12 (v88)';let fbxEd=false;
+const FBM='gwadakm@usako.net',FBV='2026-12-12 (v89)';let fbxEd=false;
 function fbTech(){const mm=q=>matchMedia(q).matches,inC=(()=>{try{return window.top!==window}catch(e){return true}})();
   return ['Version du site : '+FBV,'Navigateur : '+navigator.userAgent,'Fenêtre : '+innerWidth+' × '+innerHeight+' px · écran '+screen.width+' × '+screen.height+' · densité '+devicePixelRatio,
     'Thème : '+(thCur()==='dark'?'sombre':'clair')+(document.documentElement.dataset.gk?' (choisi)':'')+' · tactile : '+(mm('(pointer:coarse)')?'oui':'non')+' · couleurs du terrain : '+(S.sol!==false?'oui':'non'),'Ouvert '+(inC?'dans une page intégrée (Claude)':'sur '+location.hostname)].join('\n')}
@@ -1854,8 +2018,8 @@ function drawTools(){if($('tdr').hidden)return;const r=R;
     if(s)return `<li><div class="tx"><b>${LXI[k]} ${LXN[k]}</b><small>${esc([s.n,s.c].filter(Boolean).join(' · '))}</small></div><button class="x" type="button" data-lxd="${k}" aria-label="Oublier le ${LXN[k].toLowerCase()}">×</button></li>`;
     return `<li><div class="tx"><b>${LXI[k]} ${LXN[k]}</b><small>non enregistré</small></div>${cand?`<button class="btn" type="button" data-lxa="${k}">Prendre ${k==='dom'?'le départ':'l\u2019arrivée'}</button>`:''}</li>`}).join('');
   /* favoris */
-  $('favl').innerHTML=T.fav.length?T.fav.map((v,i)=>`<li><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.stops.map(s=>s.n).join(' → '))}${v.rt?' · aller-retour':''}${v.reps>1?' × '+esc(v.reps):''}${v.dt&&v.jpm?' · '+esc(v.jpm)+' j/mois':''}</small></div><button class="btn pri" type="button" data-fl="${i}">Charger</button><button class="x" type="button" data-fd="${i}" aria-label="Supprimer ${esc(v.name)}">×</button></li>`).join(''):'<li class="mut" style="background:none;border:0;padding:0">Aucun favori pour l\'instant.</li>';
-  $('favs').disabled=!(r&&r.ok);if(!$('favn').value&&r&&r.st.length>=2)$('favn').placeholder=short(r.st[0].n+' → '+r.st[r.st.length-1].n);
+  $('favl').innerHTML=T.fav.length?T.fav.map((v,i)=>`<li><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.stops.map(s=>s.n).join(' → '))}${v.rt?' · aller-retour':''}${v.reps>1?' × '+esc(v.reps):''}${v.dt&&v.jpm?' · '+esc(v.jpm)+' j/mois':''}${pn(v.meter)>0?' · compteur':''}</small></div><button class="btn pri" type="button" data-fl="${i}">Charger</button><button class="x" type="button" data-fd="${i}" aria-label="Supprimer ${esc(v.name)}">×</button></li>`).join(''):'<li class="mut" style="background:none;border:0;padding:0">Aucun favori pour l\'instant.</li>';
+  $('favs').disabled=!(r&&r.ok);if(!$('favn').value&&r&&r.st.length>=2)$('favn').placeholder=r.st.map(s=>s.n).join(' → ').slice(0,60);
   /* carnet */
   const now=new Date(),ym=isoDay(now).slice(0,7),yy=ym.slice(0,4);let km=0,c=0,kmy=0,cy=0,nm=0;
   for(const e of T.log){if(e.d.slice(0,7)===ym){km+=e.km;c+=e.c;nm++}if(e.d.slice(0,4)===yy){kmy+=e.km;cy+=e.c}}
@@ -1876,9 +2040,25 @@ const shareOK=(()=>{if(!navigator.share)return false;const p=document.permission
 function costWith(k,v){const s0={fuel:S.fuel,conso:S.conso,consoEl:S.consoEl,creal:S.creal};S.creal=0;S.fuel=k;if(k==='el')S.consoEl=String(v);else S.conso=String(v);let rr=null;try{rr=compute()}catch(e){}S.fuel=s0.fuel;S.conso=s0.conso;S.consoEl=s0.consoEl;S.creal=s0.creal;return rr}
 function covText(r,p){return 'Covoiturage '+trajet(r)+' : '+f(r.total,1)+' km'+(r.ferry?' (hors bateau)':'')+'.\n'+(r.el?'Électricité':'Carburant')+' : '+f(r.cost)+' € au total, soit '+f(r.cost/p)+' € par personne ('+p+' personne'+(p>1?'s':'')+').\nCalcul Gwada Km : '+PUB}
 $('cmpb').addEventListener('input',ev=>{const i=ev.target.closest('[data-ck]');if(!i)return;T.cmp[i.dataset.ck]=i.value;tsave();clearTimeout(i._t);i._t=setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset?a.dataset.ck:null,pos=a&&a.selectionStart;drawTools();if(k){const n=$('cmpb').querySelector(`[data-ck="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}},500)});
-$('favs').onclick=()=>{const r=R;if(!r||!r.ok)return;const name=($('favn').value.trim()||$('favn').placeholder||'Trajet').slice(0,60);
+function clearReplace(){
+  if(!$('favs').dataset.replace)return;
+  delete $('favs').dataset.replace;$('favs').textContent='Enregistrer';$('favm').textContent='';
+}
+$('favn').addEventListener('input',clearReplace);
+$('favs').onclick=()=>{const r=R;if(!r||!r.ok)return;const typed=$('favn').value.trim();
+  const base=(typed||r.st.map(s=>s.n).join(' → ')).slice(0,60);
+  let name=base;
+  if(!typed)for(let i=2;T.fav.some(v=>v.name===name);i++)name=base.slice(0,54)+' ('+i+')';
+  const previous=T.fav;
+  if(previous.some(v=>v.name===name)&&$('favs').dataset.replace!==name){
+    $('favs').dataset.replace=name;$('favs').textContent='Remplacer';
+    $('favm').textContent='Ce nom existe déjà. Confirme son remplacement ou choisis un autre nom.';return
+  }
+  clearReplace();
   const routes=r.legs.filter(g=>g.key).map(g=>({key:g.key,id:g.oid,via:g.cu?S.cu[g.key].map(p=>({...p})):null,signature:g.oid==='v0'||g.cu?null:pathSignature(g)}));
-  T.fav=[{name,rt:!!S.rt,dt:!!S.dt,reps:r.reps,jpm:r.jpm,routes,stops:r.st.map(s=>({n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:!!s.free}))},...T.fav.filter(v=>v.name!==name)].slice(0,20);tsave();$('favn').value='';flash($('favm'),'Enregistré.');drawTools()};
+  T.fav=[{name,rt:!!S.rt,dt:!!S.dt,reps:r.reps,jpm:r.jpm,meter:r.ov>0?S.ovr:'',meterR:S.rt&&r.ov>0?S.ovrR:'',routes,stops:r.st.map(s=>({n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:!!s.free}))},...T.fav.filter(v=>v.name!==name)];
+  if(!tsave()){T.fav=previous;flash($('favm'),'Enregistrement impossible. Vérifie le stockage du navigateur.');return}
+  $('favn').value='';flash($('favm'),'Enregistré.');drawTools()};
 $('lxl').addEventListener('click',ev=>{const d=ev.target.closest('[data-lxd]'),a=ev.target.closest('[data-lxa]');
   if(d){delete LX[d.dataset.lxd];lxsave();drawStops();drawLx();drawTools()}
   if(a){const k=a.dataset.lxa,s=k==='dom'?S.stops[0]:S.stops[S.stops.length-1];if(s)lxSet(k,s)}});
@@ -1911,11 +2091,15 @@ $('favl').addEventListener('click',ev=>{const l=ev.target.closest('[data-fl]'),d
     // Les anciens favoris ne mémorisaient pas la fréquence.
     S.reps=$('reps').value=String(Number.isInteger(v.reps)&&v.reps>0&&v.reps<=99?v.reps:1);
     S.jpm=$('jpm').value=String(Number.isInteger(v.jpm)&&v.jpm>0&&v.jpm<=31?v.jpm:20);
-    $('dt').checked=S.dt;$('jpmw').hidden=!S.dt;S.dtx=true;S.stops=S.stops.map(resolve);const missing=restoreRoutes(v);drawStops();update();closeTools();if(missing)toast('Une variante a changé. Vérifie le nouvel itinéraire.');focusOn(S.stops.filter(Boolean));if(R?.ok)$('resc').scrollIntoView({block:'nearest'})}
+    $('dt').checked=S.dt;$('jpmw').hidden=!S.dt;S.dtx=true;S.stops=S.stops.map(resolve);const missing=restoreRoutes(v);
+    S.meterTrip=S.meterPath='';
+    S.ovr=$('ovr').value=!missing&&pn(v.meter)>0?String(v.meter):'';
+    S.ovrR=$('ovrR').value=S.ovr&&S.rt&&pn(v.meterR)>0?String(v.meterR):'';
+    drawStops();update();closeTools();if(missing)toast('Une variante a changé. Vérifie le nouvel itinéraire.');focusOn(S.stops.filter(Boolean));if(R?.ok)$('resc').scrollIntoView({block:'nearest'})}
   if(d){T.fav.splice(+d.dataset.fd,1);tsave();drawTools()}});
-$('loga').onclick=()=>{const r=R;if(!r||!r.ok)return;const fl=S.fm==='pro'?'facturé':S.fm==='lib'?'frais':'IK';
+$('loga').onclick=()=>{const r=R;if(!r||!r.ok)return;const previous=T.log.slice();const fl=S.fm==='pro'?'facturé':S.fm==='lib'?'frais':'IK';
   T.log.unshift({d:$('logd').value||isoDay(new Date()),t:trajet(r)+(r.ferry?' (hors bateau)':''),km:Math.round(r.total*10)/10,c:Math.round(r.cost*100)/100,e:S.fuel,fr:Number.isFinite(r.frais)?Math.round((S.fm==='pro'?r.ht:r.frais)*100)/100:null,fl,n:$('logn').value.trim().slice(0,80)});
-  T.log.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);tsave();$('logn').value='';flash($('logm'),'Ajouté au carnet.');drawTools()};
+  T.log.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);if(!tsave()){T.log=previous;flash($('logm'),'Enregistrement impossible. Vérifie le stockage du navigateur.');return}$('logn').value='';flash($('logm'),'Ajouté au carnet.');drawTools()};
 $('logl').addEventListener('click',ev=>{const d=ev.target.closest('[data-ld]');if(d){T.log.splice(+d.dataset.ld,1);tsave();drawTools()}});
 $('logx').onclick=()=>{const head='Date\tTrajet\tKm\tÉnergie (€)\tFrais (€)\tType de frais\tNote';
   copyTxt(head+'\n'+T.log.map(e=>[e.d.split('-').reverse().join('/'),e.t,nb(f(e.km,1)),nb(f(e.c)),Number.isFinite(e.fr)?nb(f(e.fr)):'',e.fl||'',e.n||''].join('\t')).join('\n'),null,$('logx'))};
@@ -2112,8 +2296,7 @@ body:not(.mapfull) .sbar{right:28px;width:420px}
 .itA .pair [data-up]{display:none}
 .itA .pair .lbx{right:-50px}
 .itB{display:flex;flex-direction:column}
-.itB .alts{order:10;margin:12px 0 0}
-.itB .alts[hidden]{display:none}
+
 @media(min-width:901px){
   .itA{padding:12px 18px 16px}
 }
@@ -2148,6 +2331,77 @@ body:not(.mapfull) .sbar{right:28px;width:420px}
   .kv>div{padding-inline:7px}
   .kv b{font-size:22px}
 }
+.qtitle{gap:8px}
+.qtitle #favQuick{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin-left:auto;padding:0 6px;color:var(--route);background:none;border:none}
+.qtitle #favQuick:hover{text-decoration:underline}
+.costHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#scope{border-radius:7px;background:rgba(255,255,255,.14);font-weight:600;font-size:13px;padding:4px 8px;white-space:nowrap}
+.res #cost{font-size:clamp(44px,4.6vw,62px);overflow-wrap:anywhere;white-space:normal;line-height:1.04;font-variant-numeric:tabular-nums}
+#monthly:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.3);color:#fff;cursor:pointer;width:100%;margin:-2px 0 8px;min-height:44px;padding:6px 0;font:inherit;font-size:15px}
+#monthly b{font:700 23px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}
+#dayCount{white-space:nowrap;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#monthly:focus-visible,.chooseRoute summary:focus-visible{outline:2px solid white;outline-offset:3px}
+.chooseRoute{margin-top:10px;border:1px solid rgba(255,255,255,.45);border-radius:10px}
+.chooseRoute summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 12px;font-size:15px;font-weight:600;list-style:none;cursor:pointer;border-radius:10px}
+.chooseRoute summary::-webkit-details-marker{display:none}
+.chooseRoute summary::after{content:'';margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.chooseRoute[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.chooseRoute summary:hover{background:rgba(255,255,255,.08)}
+.choiceBody{background:var(--bg);color:var(--ink);border-radius:9px;padding:10px;--accent:var(--route)}
+.chooseRoute[data-direction=back] .choiceBody{--accent:var(--backRoute)}
+.choiceDir:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:9px;background:var(--card);padding:3px}
+.choiceDir button{background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;border:0;border-radius:7px;min-height:40px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
+.choiceDir button:before{content:'';width:18px;border-top:3px solid var(--route)}
+.choiceDir button[data-way=back]:before{border-top:3px dashed var(--backRoute)}
+.choiceDir button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.choiceDir button[aria-pressed=true]:before{border-color:currentColor}
+.choiceBody #routeInfo{font-size:13.5px;line-height:1.35;color:var(--mut);margin:7px 2px 9px;opacity:1}
+.choiceBody #whichLeg[hidden]{display:none}
+.choiceBody #whichLeg{max-width:100%}
+.choiceBody .alts{margin:0}
+.choiceBody .alt{grid-template-columns:minmax(0,1fr) max-content;gap:3px 4px;padding:9px 10px 9px 32px;align-items:baseline;line-height:1.22}
+.choiceBody .alt:before{left:10px}
+.choiceBody .alt.on{border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
+.choiceBody .alt.on:before{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 3px,transparent 3.5px)}
+.choiceBody .an{font-size:15px;overflow-wrap:anywhere}
+.altCost{font:700 20px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+.choiceBody .ad,.altFoot{grid-column:1/-1}
+.altFoot{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.altFoot small:first-child{color:var(--accent);font-weight:600}
+.altFoot small+small{white-space:nowrap}
+#showMap{display:none}
+.res .ext #gov,.res .ext #realLink{grid-column:auto;padding:6px 8px;justify-content:center;text-align:center;font-size:14px;line-height:1.2}
+.res .ext #gov:not(:has(+ #realLink)){grid-column:1/-1}
+.sbar button{gap:8px}
+.sbar b,.sbar small{display:block}
+.sbar small{margin-top:4px;font-size:13.5px;line-height:1.2}
+.sbar .sgo{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1099px){
+  #showMap{display:block;min-height:44px;margin:2px auto -6px;font-weight:600}
+}
+@media(max-width:420px),(min-width:901px) and (max-width:1030px){
+  #favQuick span{display:none}
+  .qtitle #favQuick{width:42px}
+  .costHead .k{font-size:14px}
+  .res .kv b{font-size:22px}
+  .res .kv>div{padding-inline:8px}
+}
+@media(max-width:360px){
+  .choiceBody{padding:7px}
+  .choiceBody .alt{padding-right:7px}
+  .choiceBody .ad{font-size:13px}
+  .res .kv span{font-size:13px}
+  .res .kv b{font-size:20px}
+  .sbar small{font-size:12px}
+  .sbar button{padding:6px 12px}
+}
+.rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.rates .btn{font-size:14px;font-weight:500;line-height:1.3;padding:6px 2px;color:var(--ink)}
+.rates .btn b{display:block;font-weight:700}
+.rates .btn[aria-pressed=true]{background:var(--route);border-color:var(--route);color:var(--bg)}
+@media(max-width:360px){.rates .btn{font-size:13px}}
+.res #restoreFuel[hidden]{display:none}
+.res #restoreFuel{padding:9px 12px;width:100%;margin-top:8px;font-size:14px;line-height:1.35}
 </style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})})</script>
 </body>

@@ -21,4 +21,4 @@ node tests/regression.cjs
 
 La variable `CHROME_PATH` permet d'utiliser un navigateur Chrome déjà installé à la place du Chromium de Playwright.
 
-Le test compare chaque aller-retour à deux trajets simples calculés séparément sur le réseau principal. Il contrôle les sens uniques, le coût, la distance, le dénivelé et la durée, puis teste le calcul hors ligne et plusieurs saisies sur écran mobile simulé. Il n'interroge pas le site public. Les tests ne sont pas nécessaires au fonctionnement du site.
+Le test compare chaque aller-retour à deux trajets simples calculés séparément sur le réseau principal. Il contrôle les sens uniques, le coût, la distance, le dénivelé, la durée et les distances facturées. Pour chaque variante proposée dans chaque sens, il compare le montant affiché au résultat d'un recalcul complet. Le parcours sur écran mobile simulé teste le mode hors connexion, les favoris, le budget mensuel, les relevés compteur, les tarifs électriques et les traversées. Il n'interroge pas le site public. Les tests ne sont pas nécessaires au fonctionnement du site.
