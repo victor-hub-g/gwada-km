@@ -114,6 +114,8 @@ svg.zy .hs{opacity:.35}svg.zy .rt.l{stroke-width:7px}svg.zy .rt.c{stroke-width:1
 .np{stroke:#2a211b;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-width:9px}.np.i{stroke:#0e0b09;stroke-width:5px}
 .rt{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .rt.c{stroke:var(--land);stroke-width:10px}.rt.l{stroke:var(--route);stroke-width:5px}
+:root{--backRoute:#7b358e}@supports (color:light-dark(red,blue)){:root{--backRoute:light-dark(#7b358e,#f0afff)}}
+.rt.back{stroke:var(--backRoute);stroke-width:3.4px;stroke-dasharray:6 7}
 .rt.f{stroke:var(--route);stroke-width:2.5px;stroke-dasharray:7 7}.rt.v{stroke:var(--mut);stroke-width:3.2px;opacity:.9}.rt.cv{stroke-width:6.4px}.rt.a{stroke:var(--route);stroke-width:2px;stroke-dasharray:2 5}
 .pm{vector-effect:non-scaling-stroke}.pm.m0{fill:var(--land);stroke:var(--ink);stroke-width:1.8px}.pm.m1{fill:var(--ink);stroke:var(--halo);stroke-width:1px}
 .poi circle{stroke:var(--land);stroke-width:.8}
@@ -166,7 +168,8 @@ body.asking .sbar{display:none!important}body.asking .mst{display:none}
         <span><i class="ln" style="--c:var(--rn);--w:4px"></i>Nationale</span>
         <span><i class="ln" style="--c:var(--rd);--w:3px"></i>Départementale</span>
         <span><i class="ln cs" style="--c:var(--rw);--w:3px"></i>Route communale, rue (en zoomant)</span>
-        <span><i class="ln" style="--c:var(--route);--w:5px"></i>Ton itinéraire</span>
+        <span><i class="ln" style="--c:var(--route);--w:5px"></i>Aller</span>
+        <span><i class="ln da" style="--c:var(--backRoute);--w:4px"></i>Retour (pointillés)</span>
         <span><i class="ln" style="--c:var(--mut);--w:4px"></i>Autre itinéraire possible</span>
         <span><i class="ln da" style="--c:var(--route);--w:3px"></i>Bateau, non compté</span></div>
       <div><b>Affichage</b><label class="chk" style="min-height:40px"><input type="checkbox" id="solc"> Couleurs du terrain</label><label class="chk" style="min-height:40px"><input type="checkbox" id="hsr"> Ombrage du relief (mornes, volcan)</label></div>
@@ -271,6 +274,7 @@ select.fld{appearance:auto}
 .ext .pro{grid-column:1/-1;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.ext .pro b{font-size:24px}
 .rbtn{margin-top:12px}.res .rbtn .btn{margin:0}#copied{display:block;min-height:1.2em;margin-top:6px}
 .res.empty .kv,.res.empty .rbtn{opacity:.55}
+.fld[aria-invalid=true]{outline:2px solid #c33b2c;outline-offset:1px}#issue{width:100%;margin-top:8px;white-space:normal;text-align:left}#issue[hidden]{display:none}
 </style>
 <aside class="panel">
   <div class="tuto" id="tuto" hidden><ol class="tst" id="tst" aria-label="Étapes"></ol><span id="tutt"></span><button class="btn" type="button" id="tutb" hidden></button><button class="btn" type="button" id="tutc" hidden>Entrer ma conso réelle</button><button class="tutx" type="button" id="tutx" aria-label="Fermer le guide">×</button></div>
@@ -284,6 +288,7 @@ select.fld{appearance:auto}
     </div>
     <div class="ext" id="ext"></div>
     <p id="rnote"></p>
+    <button type="button" class="btn" id="issue" hidden></button>
     <div class="row rbtn"><button class="btn" id="copy" type="button">Copier le récap</button><button class="btn" id="copypro" type="button">Copier la facture</button></div><span id="copied" class="sm" role="status"></span>
     <button class="rza" type="button" id="rza" title="Remet par défaut prix, véhicule, consommation, options du trajet, frais et partage. Ton trajet est gardé."><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4.5 3.8v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Réinitialiser tous les réglages</span></button>
   </section>
@@ -372,7 +377,7 @@ select.fld{appearance:auto}
     <div class="row" id="fprob" hidden><button class="btn pri" type="button" id="cpro">Copier pour la facture</button><button class="btn" type="button" id="ctsv">Copier en ligne de tableur</button><span id="copied2" class="sm"></span></div>
     <p class="hint" id="fhint"></p>
     <div class="grid2">
-      <div><label class="lab" for="pax">Partager le carburant entre</label><div class="unit"><input class="fld" id="pax" inputmode="numeric" autocomplete="off"><span>pers.</span></div></div>
+      <div><label class="lab" for="pax">Partager le coût entre</label><div class="unit"><input class="fld" id="pax" inputmode="numeric" autocomplete="off"><span>pers.</span></div></div>
     </div>
     <div class="calc" id="calc"></div>
   </details></section>
@@ -383,7 +388,7 @@ select.fld{appearance:auto}
     <p>Gwada Km est un site personnel, gratuit et sans publicité, édité à titre non professionnel. Contact : <a href="mailto:gwadakm@usako.net">gwadakm@usako.net</a>.</p>
     <p>Hébergeur : GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <p>Vie privée : pas de compte, pas de cookie, pas de mesure d'audience, aucun service tiers. Tes réglages, tes favoris et ton carnet de trajets restent dans ton navigateur et ne sont envoyés nulle part ; « Réinitialiser tous les réglages » ou l'effacement des données du site les supprime. Ta position, si tu l'actives, sert seulement à placer ton départ, sur ton appareil. Comme tout serveur web, l'hébergeur garde un journal technique des connexions.</p>
-    <p>Les montants affichés sont des estimations, sans valeur contractuelle. Version du 2026-12-08 (v85).</p>
+    <p>Les montants affichés sont des estimations, sans valeur contractuelle. Version du 2026-12-12 (v86).</p>
   </div></details>
 </section>
 <style>
@@ -460,7 +465,7 @@ select.fld{appearance:auto}
   <details class="fold meth"><summary><h2>Comment c'est calculé ? Méthode, limites et sources</h2></summary><div class="cols">
     <p>Réseau : extrait OpenStreetMap du 4 décembre 2026 (Geofabrik) — nationales, départementales, routes communales et rues, environ 4 900 km de voies, sens uniques respectés. La distance est mesurée sur le tracé réel des routes. Un point libre est rattaché à la route carrossable la plus proche ; l'accès restant (piste, sentier) n'est pas compté.</p>
     <p>Noms de rues et repères (stations-service, supermarchés, mairies, pharmacies, écoles…) : OpenStreetMap, extrait du 6 décembre 2026. Ils ne se chargent qu'en zoomant (environ 40 Ko) et peuvent être incomplets.</p>
-    <p>L'itinéraire retenu est le plus rapide selon une vitesse moyenne par type de route (80, 65, 55, 45, 35 et 25 km/h, des voies rapides aux chemins), ajustée à la limitation de vitesse quand OpenStreetMap la connaît (extrait du 6 décembre 2026 : 96 % des voies rapides, 86 % des grands axes, 77 % des routes secondaires, peu de petites routes). Une traversée de bourg à 50 compte ainsi moins vite qu'une route à 80. Ton GPS peut choisir un autre trajet : dans « Détail du trajet », tu peux prendre un autre itinéraire pour chaque tronçon, et un retour différent de l'aller. Les variantes nettement plus lentes (plus de 30 % et 5 minutes de temps estimé en plus, ou plus de 20 % et 3 km en plus) restent proposées pour comparer le coût, marquées « déconseillé ». Touche une route sur la carte, grise ou non, pour y passer sans t'arrêter : l'itinéraire devient « personnalisé », à l'aller, au retour ou les deux. Il traverse ce point sans faire demi-tour quand c'est possible sans gros détour ; dans une impasse, ou si continuer allonge trop le trajet, il y fait demi-tour. Pour un vrai aller-retour jusqu'à un lieu, ajoute plutôt une étape.</p>
+    <p>L'itinéraire retenu est le plus rapide selon une vitesse moyenne par type de route (80, 65, 55, 45, 35 et 25 km/h, des voies rapides aux chemins), ajustée à la limitation de vitesse quand OpenStreetMap la connaît (extrait du 6 décembre 2026 : 96 % des voies rapides, 86 % des grands axes, 77 % des routes secondaires, peu de petites routes). Une traversée de bourg à 50 compte ainsi moins vite qu'une route à 80. Ton GPS peut choisir un autre trajet : dans « Détail du trajet », tu peux prendre un autre itinéraire pour chaque tronçon, et un retour différent de l'aller. L’aller-retour repasse par les étapes en ordre inverse. Chaque sens a son propre calcul et son propre choix de route. Les variantes nettement plus lentes (plus de 30 % et 5 minutes de temps estimé en plus, ou plus de 20 % et 3 km en plus) restent proposées pour comparer le coût, marquées « déconseillé ». Touche une route sur la carte, grise ou non, pour y passer sans t'arrêter : l'itinéraire devient « personnalisé », à l'aller, au retour ou les deux. Il traverse ce point sans faire demi-tour quand c'est possible sans gros détour ; dans une impasse, ou si continuer allonge trop le trajet, il y fait demi-tour. Pour un vrai aller-retour jusqu'à un lieu, ajoute plutôt une étape.</p>
     <p>Durée : indicative et hors bouchons. C'est le temps du calcul d'itinéraire (les vitesses ci-dessus), recalé sur le calculateur libre <a href="https://project-osrm.org/">OSRM</a> : sur 93 trajets entre 16 communes, relevés le 7 décembre 2026, l'écart médian est de 2 % et le plus grand de 10 %. Elle ne compte ni le trafic, ni les feux, ni les arrêts : aux heures de pointe, prévois nettement plus. Elle est arrondie à 5 minutes au-delà de 20 minutes.</p>
     <p>Prix : plafonds fixés chaque mois par arrêté préfectoral, mis à jour sur cette page en début de mois ; une station peut vendre moins cher. Un bandeau prévient si le mois en cours n'est pas encore intégré.</p>
     <p>Relief : altitudes IGN RGE ALTI® 5 m (modèle de terrain issu de levés laser aéroportés ; l'IGN annonce un écart quadratique moyen inférieur à 30 cm sur les zones qui couvrent 99,8 % des routes), relevées tous les 5 m sur le tracé OpenStreetMap, puis gardées tous les 20 m au décimètre. Les ponts et tunnels connus d'OpenStreetMap sont remis à niveau (le modèle de terrain donne le fond du ravin ou le dessus de la colline), de même que les creux et bosses trop brusques pour une route, qui trahissent un ouvrage non répertorié ; les pentes sont plafonnées selon le type de route (12 % sur voie rapide, jusqu'à 32 % sur un chemin). Fond de carte ombré : BD ALTI® 25 m. La consommation est calculée tronçon par tronçon : consommation sur le plat + énergie pour élever la masse en charge (m·g·Δh), avec un rendement moteur supposé de 30 % en essence et 35 % en gazole, et 32 / 36 MJ par litre. En descente, une voiture thermique ne récupère qu'environ 40 % de ce que la même pente lui coûte en montée (80 % pour une hybride), et jamais en dessous de zéro : le moteur tourne peu efficacement, et l'excédent part dans les freins. Ces proportions viennent des consommations simulées par pente du NREL (laboratoire américain de l'énergie, Wood et al., 2014) : une berline thermique y consomme 1,9 fois sa conso du plat à +5 % et encore 0,69 fois à −5 %. Si tu entres ta conso mesurée à la pompe, la part du relief qu'elle contient déjà (selon l'endroit où tu as roulé) est retirée avant d'ajouter celui du trajet. En électrique : rendement de 85 % en montée et 60 % de l'énergie de descente récupérée par le freinage régénératif. Modèle simplifié : il donne des ordres de grandeur, pas une mesure.</p>
@@ -481,7 +486,12 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 const $=id=>document.getElementById(id);
 const W=1000,H=887,NS='http://www.w3.org/2000/svg',UM=90.5;
 const PLAF={sp:1.80,go:2.07},SPD=[80,65,55,45,35,25];
-const pn=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:NaN};
+const pn=v=>{
+  let s=String(v??'').trim().replace(',','.');
+  if(/^[+-]?\d{1,3}(?:[ \u00A0\u202F]\d{3})+(?:\.\d*)?$/.test(s))s=s.replace(/[ \u00A0\u202F]/g,'');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return NaN;
+  const n=Number(s);return Number.isFinite(n)?n:NaN;
+};
 const f=(n,d=2)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ');
@@ -608,6 +618,14 @@ if(S.dt&&!S.dtx){S.dt=false;S.rt=false}
 if(S.stops.length===2&&S.stops[0]&&S.stops[1]&&S.stops[0].n==='Deshaies'&&S.stops[1].n==='Pointe-à-Pitre'&&Math.abs(S.stops[0].x-42.5)<.01&&Math.abs(S.stops[1].x-349.8)<.01)S.stops=[null,null];
 S.stops=S.stops.map(s=>s&&Number.isFinite(s.x)&&Number.isFinite(s.y)?{n:String(s.n||'Point'),x:+s.x,y:+s.y,ty:String(s.ty||''),c:String(s.c||''),free:!!s.free}:null);
 while(S.stops.length<2)S.stops.push(null);
+if(S.routeFormat!==2){
+  // La v85 numérotait les variantes du retour selon l'aller.
+  for(const key in S.cu)if(!key.endsWith('|r')&&S.av[key]==='c'&&S.rt&&Array.isArray(S.cu[key])&&S.av[key+'|r']==null){
+    S.cu[key+'|r']=S.cu[key].slice().reverse();S.av[key+'|r']='cr';
+  }
+  for(const key in S.av)if(key.endsWith('|r')&&S.av[key]!=='cr')delete S.av[key];
+  S.routeFormat=2;
+}
 const save=()=>{try{localStorage.setItem('carbu971-v2',JSON.stringify({...S,stops:S.stops.map(s=>s&&{n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:s.free})}))}catch(e){}};
 
 /* graphe */
@@ -852,7 +870,7 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 /* lieux et étiquettes */
 const cv=document.createElement('canvas').getContext('2d'),twc=new Map();
 const tw=(s,b)=>{const key=(b?'b':'n')+s;if(!twc.has(key)){cv.font=(b?'700 ':'500 ')+'13px Barlow, system-ui, sans-serif';twc.set(key,cv.measureText(s).width)}return twc.get(key)};
-const ZK=[1,1.5,3,5.5,3.2];let VIS=[],raf=0;
+const ZK=[0.99999,1.5,3,5.5,3.2];let VIS=[],raf=0;
 const PRI=['Pointe-à-Pitre','Basse-Terre','Les Abymes','Baie-Mahault','Le Gosier','Le Moule','Sainte-Anne','Saint-François','Capesterre-Belle-Eau','Petit-Bourg','Sainte-Rose','Deshaies','Grand-Bourg (Marie-Galante)','Bouillante','Trois-Rivières','Lamentin',"Morne-à-l'Eau",'Port-Louis','Anse-Bertrand','Pointe-Noire','Vieux-Habitants','La Désirade','Terre-de-Haut','Goyave'],pri=n=>{const i=PRI.indexOf(n);return i<0?99:i};
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;layout()})};
 let prevK=new Set(),lastK=0,ghT=0;
@@ -917,16 +935,16 @@ const short=s=>{s=String(s);return s.length>24?s.slice(0,23)+'…':s};
 const labOf=(i,n)=>{const dt=S.dt&&n===2;return i===0?(dt?'Domicile':'Départ'):i===n-1?(dt?'Travail':'Arrivée'):'Étape '+i};
 /* passer par un point sans s'arrêter : tronçon le plus proche (ou celui de l'itinéraire gris touché) */
 let pendP=null;
-function passCtx(x,y,k,gh){if(!R||!R.ok)return null;const A=R.legs.filter(g=>!g.ret&&!g.ferry&&g.pts);if(!A.length)return null;let g=gh?gh.g:null;
-  if(!g){let bd=Infinity;for(const q of A){const P=q.pts;for(let j=1;j<P.length;j++){const d=sd2(x,y,P[j-1],P[j]);if(d<bd){bd=d;g=q}}}}return {g,gh,x,y}}
+function passCtx(x,y,k,gh){if(!R||!R.ok)return null;const A=R.legs.filter(g=>!g.ferry&&g.pts);if(!A.length)return null;let g=gh?gh.g:null;
+  if(!g){let bd=Infinity;for(const q of A){const P=q.pts;for(let j=1;j<P.length;j++){const d=sd2(x,y,P[j-1],P[j]);if(d<bd){bd=d;g=q.fw||q}}}}return {g,gh,x,y}}
 function along(P,x,y){let bd=Infinity,at=0,acc=0;for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);let u=l?((x-a[0])*dx+(y-a[1])*dy)/(l*l):0;u=u<0?0:u>1?1:u;
   const d=(x-a[0]-u*dx)**2+(y-a[1]-u*dy)**2;if(d<bd){bd=d;at=acc+u*l}acc+=l}return at}
-function addVia(k,pt,P){const L=((S.cu||(S.cu={}))[k]||[]).concat([{x:+pt.x.toFixed(2),y:+pt.y.toFixed(2)}]);L.sort((a,b)=>along(P,a.x,a.y)-along(P,b.x,b.y));S.cu[k]=L}
+function addVia(k,pt,P){const L=((S.cu||(S.cu={}))[k]||[]).concat([{x:+pt.x.toFixed(2),y:+pt.y.toFixed(2)}]);if(L.some((v,i)=>i<L.length-1&&v.x===L[L.length-1].x&&v.y===L[L.length-1].y))return;L.sort((a,b)=>along(P,a.x,a.y)-along(P,b.x,b.y));S.cu[k]=L}
 function unVia(k,i){const L=(S.cu||{})[k];if(!L)return;if(i<0)L.length=0;else L.splice(i,1);if(!L.length){delete S.cu[k];if(S.av&&(S.av[k]==='c'||S.av[k]==='cr'))delete S.av[k]}update();msg(i<0?'Passages retirés.':'Passage retiré.')}
 function viaMk(k){if(!R||!R.legs)return '';let h='';for(const g of R.legs){if(!g.key)continue;const on=g.oid==='c'&&!g.ret||g.oid==='cr';for(const v of (S.cu||{})[g.key]||[])h+=`<g class="via${on?'':' off'}"><circle cx="${v.x}" cy="${v.y}" r="${6.5*k}" stroke-width="${2.6*k}"/></g>`}return h}
-function viaHit(x,y,k){for(const q in S.cu||{})for(let i=0;i<S.cu[q].length;i++){const v=S.cu[q][i];if((v.x-x)**2+(v.y-y)**2<(14*k)**2)return {k:q,i,v}}return null}
+function viaHit(x,y,k){for(const q in S.cu||{})if(S.rt||!q.endsWith('|r'))for(let i=0;i<S.cu[q].length;i++){const v=S.cu[q][i];if((v.x-x)**2+(v.y-y)**2<(14*k)**2)return {k:q,i,v}}return null}
 function askVia(vh){const n=S.cu[vh.k].length,r=vh.k.endsWith('|r');ghost=null;pend={n:'Passage choisi',x:vh.v.x,y:vh.v.y,via:1};pendP={vh};document.body.classList.add('asking');mst.textContent='';
-  $('askn').textContent='Passage choisi sur la carte';$('asks').textContent=(r?'au retour':S.rt?'à l’aller (et au retour s’il reprend le même chemin)':'itinéraire personnalisé')+(n>1?' · '+n+' passages sur ce tronçon':'');
+  $('askn').textContent='Passage choisi sur la carte';$('asks').textContent=(r?'au retour':S.rt?'à l’aller':'itinéraire personnalisé')+(n>1?' · '+n+' passages sur ce tronçon':'');
   $('askb').innerHTML=`<button class="btn pri" type="button" data-unvia="1"><i>×</i><span>Retirer ce passage</span></button>`+(n>1?`<button class="btn" type="button" data-unvia="all"><i>×</i><span>Retirer les ${n} passages</span></button>`:'');
   $('ask').hidden=false;sched();keepVisible(pend)}
 function ask(st,note,pc){
@@ -943,7 +961,7 @@ function ask(st,note,pc){
   if(pc&&!empty.length){const g=pc.g,lab=R.nA>1?' entre '+short(g.a.n)+' et '+short(g.b.n):'',pr=far?'':' pri';hv+=`<p class="askt">${far?'Ou passer':'Passer'} par ici sans s’arrêter${esc(lab)}</p>`;
     hv+=S.rt?`<button class="btn${pr}" type="button" data-via="ar"><i>⇄</i><span>À l’aller et au retour</span></button><button class="btn" type="button" data-via="a"><i>→</i><span>À l’aller seulement</span></button><button class="btn" type="button" data-via="r"><i>←</i><span>Au retour seulement</span></button>`
       :`<button class="btn${pr}" type="button" data-via="a"><i>→</i><span>Passer par ici<small>${far?'détour : c’est loin du trajet':'itinéraire personnalisé'}</small></span></button>`;
-    if(pc.gh)hv+=`<button class="btn" type="button" data-galt="1"><i>≡</i><span>Tout l’itinéraire ${esc(pc.gh.nm)}<small>${pc.gh.ret?'au retour':S.rt?'aller et retour':R.nA>1?esc(short(g.a.n)+' → '+short(g.b.n)):'à la place de l’actuel'}</small></span></button>`}
+    if(pc.gh)hv+=`<button class="btn" type="button" data-galt="1"><i>≡</i><span>Tout l’itinéraire ${esc(pc.gh.nm)}<small>${pc.gh.ret?'au retour':S.rt?'à l’aller':R.nA>1?esc(short(g.a.n)+' → '+short(g.b.n)):'à la place de l’actuel'}</small></span></button>`}
   let hp='';
   for(const i of empty)hp+=`<button class="btn${gAll?'':' pri'}" type="button" data-set="${i}"><i>${L(i)}</i><span>${esc(labOf(i,n))} ici</span></button>`;
   const rep=i=>`<button class="btn${far&&i===n-1?' pri':''}" type="button" data-set="${i}"><i>${L(i)}</i><span>${esc(labOf(i,n))} ici<small>remplace ${esc(short(S.stops[i].n))}</small></span></button>`;
@@ -981,14 +999,22 @@ $('zloc').onclick=()=>{const b=$('zloc');
 $('askb').addEventListener('click',ev=>{const b=ev.target.closest('[data-via],[data-galt],[data-unvia]'),P=pendP;if(!b||!P)return;closeAsk();
   if(b.dataset.unvia){unVia(P.vh.k,b.dataset.unvia==='all'?-1:P.vh.i);return}
   const g=P.g,k=g.key,rl=R.legs.find(x=>x.fw===g);
-  if(b.dataset.galt){const q=P.gh;if(q.ret)S.av={...(S.av||{}),[k+'|r']:'cr'};else{S.av={...(S.av||{}),[k]:q.id};delete S.av[k+'|r']}update();msg('Itinéraire '+q.nm+' choisi.');return}
-  const m=b.dataset.via,pt={x:P.x,y:P.y},bk=JSON.stringify([S.av||{},S.cu||{}]),was=((m==='r'?rl:R.legs.find(x=>x.key===k))||{}).oid;S.av=S.av||{};
-  if(m==='r'){addVia(k+'|r',pt,rl?(rl.rv?rl.pts.slice().reverse():rl.pts):g.pts.slice().reverse());S.av[k+'|r']='cr'}
-  else{const pr=rl?rl.oid:null;addVia(k,pt,g.pts);S.av[k]='c';if(m==='a'&&pr!=null)S.av[k+'|r']=pr;else delete S.av[k+'|r']}
+  if(b.dataset.galt){const q=P.gh;S.av[q.ret?k+'|r':k]=q.id;update();frameRoute();msg('Itinéraire '+q.nm+' choisi.');return}
+  const m=b.dataset.via,pt={x:P.x,y:P.y};
+  if(m!=='r'){addVia(k,pt,g.pts);S.av[k]='c'}
+  if(m!=='a'&&rl){
+    const rk=k+'|r';
+    addVia(rk,pt,rl.pts);
+    if(m==='ar'){
+      // Inverser les passages communs sans déplacer ceux propres au retour.
+      const id=p=>p.x+','+p.y,back=S.cu[rk],ids=new Set(back.map(id));
+      const both=S.cu[k].filter(p=>ids.has(id(p))).reverse();
+      const shared=new Set(both.map(id));let i=0;
+      S.cu[rk]=back.map(p=>shared.has(id(p))?{...both[i++]}:p);
+    }
+    S.av[rk]='cr';
+  }
   update();
-  /* le passage redonne un itinéraire déjà proposé : on retire le passage et on sélectionne cet itinéraire */
-  const kk=m==='r'?k+'|r':k,nl=R.legs.find(x=>x.key===kk),c=nl&&nl.AL&&nl.AL[nl.ai],sj=c&&c.cu?nl.AL.findIndex((o,j)=>j!==nl.ai&&!o.cu&&Math.abs(o.l-c.l)<5):-1;
-  if(sj>=0){const id=nl.AL.ids[sj],nm=nl.AL.nm[sj];[S.av,S.cu]=JSON.parse(bk);const same=id===was;S.av={...S.av,[kk]:id};if(m==='ar')delete S.av[k+'|r'];update();msg(same?'Ce point est déjà sur ton itinéraire : rien à changer.':'Ce passage correspond à l’itinéraire '+nm+' : il est sélectionné.');return}
   msg('Itinéraire personnalisé : passage ajouté'+(m==='r'?' au retour':m==='a'&&S.rt?' à l’aller':'')+'. Touche le point pour le retirer.')});
 $('askb').addEventListener('click',ev=>{const x=ev.target.closest('[data-lx]');if(x&&pend){const k=x.dataset.lx;lxSet(k,pend);
     x.parentElement.innerHTML=`<span>✓ ${LXI[k]} ${LXN[k]} enregistré dans ce navigateur. Choisis maintenant où placer le point.</span>`;return}
@@ -1008,10 +1034,13 @@ function offerZoom(st){const n=S.stops.length,ei=S.stops.findIndex(s=>!s),v=cur(
     zoK='route';b.innerHTML=`<i aria-hidden="true">⤢</i><span>Voir tout le trajet<small>${esc(st.n)} est noté</small></span>`}
   else{msg(st.n+' : c\'est noté.');return}
   mst.textContent='';b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(zoT);zoT=setTimeout(hideZo,9000);sched()}
-$('zo').onclick=()=>{const k=zoK;hideZo();if(k==='all'){animateTo({x:0,y:0,w:maxW()},460);return}
+$('zo').onclick=()=>{const k=zoK;hideZo();if(k==='all'){animateTo({x:0,y:0,w:maxW()},460);return}frameRoute(460)};
+function frameRoute(ms=260){
+  if(!R?.legs.length)return;
+  hideZo();
   /* cadrage du trajet dans la partie libre de la carte : boutons à droite, échelle en bas */
   const r=routeBox(),ar=AR(),cw=fig.clientWidth||1,ch=fig.clientHeight||1,cr=fig.querySelector('.ctl').getBoundingClientRect(),fr=fig.getBoundingClientRect(),L0=30,R0=Math.min(cw-30,cr.left-fr.left-26),T0=30,B0=ch-52;
-  const w=Math.max(80,(r[2]-r[0])*cw/Math.max(60,R0-L0),(r[3]-r[1])*ch/Math.max(60,B0-T0)/ar),x=(r[0]+r[2])/2-((L0+R0)/2)/cw*w,y=(r[1]+r[3])/2-((T0+B0)/2)/ch*w*ar;animateTo({x,y,w},460)};
+  const w=Math.max(80,(r[2]-r[0])*cw/Math.max(60,R0-L0),(r[3]-r[1])*ch/Math.max(60,B0-T0)/ar),x=(r[0]+r[2])/2-((L0+R0)/2)/cw*w,y=(r[1]+r[3])/2-((T0+B0)/2)/ch*w*ar;animateTo({x,y,w},ms)}
 svg.addEventListener('pointerdown',()=>hideZo());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pend){e.stopImmediatePropagation();closeAsk()}},true);
 let mt=0;function msg(t){mst.textContent=t;clearTimeout(mt);mt=setTimeout(()=>{mst.textContent=''},3500)}
@@ -1080,19 +1109,43 @@ sp.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.i!=
 sp.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset.i!=null){const i=+t.dataset.i;setTimeout(()=>closeList(i,true),160)}});
 sp.addEventListener('mousedown',ev=>{const li=ev.target.closest('.lbx li[data-j]');if(li)ev.preventDefault()});
 sp.addEventListener('click',ev=>{const li=ev.target.closest('.lbx li[data-j]');if(li){const i=+li.closest('.lbx').id.slice(2);choose(i,res[+li.dataset.j]);return}
-  const up=ev.target.closest('[data-up]');if(up){const i=+up.dataset.up;if(i>0){[S.stops[i-1],S.stops[i]]=[S.stops[i],S.stops[i-1]];drawStops();update()}return}
+  const up=ev.target.closest('[data-up]');if(up){const i=+up.dataset.up;if(i>0){[S.stops[i-1],S.stops[i]]=[S.stops[i],S.stops[i-1]];drawStops();update();frameRoute()}return}
   const rm=ev.target.closest('[data-rm]');if(rm&&!rm.disabled){const i=+rm.dataset.rm;if(S.stops.length>2)S.stops.splice(i,1);else S.stops[i]=null;hideZo();drawStops();update()}});
 function addStop(st){const i=S.stops.indexOf(null);if(i>=0)S.stops[i]=st;else S.stops.push(st);drawStops();update()}
-function focusOn(list){if(!list.length)return;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const s of list){x0=Math.min(x0,s.x);y0=Math.min(y0,s.y);x1=Math.max(x1,s.x);y1=Math.max(y1,s.y)}
+function focusOn(list){if(!list.length)return;if(list.length>1&&R?.legs.length){frameRoute();return}let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const s of list){x0=Math.min(x0,s.x);y0=Math.min(y0,s.y);x1=Math.max(x1,s.x);y1=Math.max(y1,s.y)}
   const v=cur();if(v.w<W&&list.every(s=>s.x>v.x&&s.x<v.x+v.w&&s.y>v.y&&s.y<v.y+v.h))return;
   const ar=AR(),w=Math.max(120,(x1-x0)*1.7,(y1-y0)*1.7/ar);animateTo({x:(x0+x1)/2-w/2,y:(y0+y1)/2-w*ar/2,w})}
 /* + Étape : nouveau champ juste avant l'arrivée */
 $('add').onclick=()=>{const i=S.stops.length-1;S.stops.splice(i,0,null);drawStops();update();$('st'+i).focus()};
-$('swap').onclick=()=>{S.stops.reverse();drawStops();update()};
-$('clr').onclick=()=>{closeAsk();S.stops=[null,null];S.ovr='';$('ovr').value='';drawStops();update()};
+$('swap').onclick=()=>{
+  // En aller-retour, les choix déjà faits restent attachés à leur sens réel.
+  const av={},cu={};
+  if(S.rt&&R)for(const leg of R.legs){
+    if(leg.ferry)continue;
+    const dest=leg.ret?edgeKey(leg.a,leg.b):edgeKey(leg.b,leg.a)+'|r';
+    if(S.cu[leg.key])cu[dest]=S.cu[leg.key];
+    if(leg.oid!=='v0')av[dest]=leg.cu?(leg.ret?'c':'cr'):leg.oid;
+  }
+  S.av=av;S.cu=cu;S.stops.reverse();drawStops();update();frameRoute();
+};
+$('clr').onclick=()=>{closeAsk();S.av={};S.cu={};S.stops=[null,null];S.ovr='';$('ovr').value='';drawStops();update()};
 
 /* prix du mois */
 let P={mois:'2026-12',du:'2026-12-01',sp:1.80,go:2.07,source:'https://prix-carburant.eu/article/prix-carburants-outre-mer-1er-decembre-2026',hc:0.1511,hp:0.2018,edu:'2026-08-01',esrc:'https://www.edf.gp/sites/sei_gp/files/2026-08/Tarif_Bleu_residentiel_TTC_Guadeloupe_01082026.pdf'};
+// Mémoriser les plafonds distinctement des prix saisis par l'utilisateur.
+function mergePrices(j){
+  if(!j)return;
+  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(j.mois)&&j.mois>=P.mois&&
+      /^\d{4}-\d{2}-\d{2}$/.test(j.du)&&String(j.du).slice(0,7)===j.mois&&
+      Number.isFinite(+j.sp)&&+j.sp>0&&Number.isFinite(+j.go)&&+j.go>0){
+    Object.assign(P,{mois:j.mois,du:j.du,sp:+j.sp,go:+j.go,source:String(j.source||'')});
+  }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(j.edu)&&j.edu>=P.edu&&
+      Number.isFinite(+j.hc)&&+j.hc>0&&Number.isFinite(+j.hp)&&+j.hp>0){
+    Object.assign(P,{edu:j.edu,hc:+j.hc,hp:+j.hp,esrc:String(j.esrc||'')});
+  }
+}
+mergePrices(S.lastPrices);
 const moisFr=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
 const duFr=d=>{const [y,mo,da]=d.split('-').map(Number);return (da===1?'1er':String(da))+' '+new Date(y,mo-1,da).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
 const PIN={sp:'hsp',go:'hgo',el:'hel'};
@@ -1110,14 +1163,15 @@ $('prst').onclick=()=>{for(const k in PIN){S.price[k]=defP(k);$(PIN[k]).value=S.
 for(const k in PIN){const i=$(PIN[k]);
   i.addEventListener('focus',()=>{if(S.fuel!==k){S.fuel=k;syncFuel();update()}setTimeout(()=>i.select(),0)});
   i.addEventListener('input',()=>{S.price[k]=i.value;fitPin(i);if(S.fuel===k)$('price').value=i.value;update()});
-  i.addEventListener('blur',()=>{if(!(pn(i.value)>0)){S.price[k]=defP(k);update()}drawPx()});
+  i.addEventListener('blur',()=>{if(!(pn(i.value)>0)){S.price[k]=defP(k);syncFuel();update()}drawPx()});
   i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()})}
 function applyP(){PLAF.sp=+P.sp;PLAF.go=+P.go;
   {const [py,pm,pd]=P.du.split('-').map(Number),court=(pd===1?'1er':pd)+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][pm-1]+' '+py;
    $('hdt').innerHTML='<span class="t-l">Plafonds au '+esc(duFr(P.du))+' · élec. EDF heures creuses au '+esc(duFr(P.edu))+'</span><span class="t-s">Prix plafonds du '+esc(court)+'</span>'}
   const a=$('psrc');a.textContent='plafonds au '+duFr(P.du);if(/^https:\/\//.test(P.source||''))a.href=P.source;
-  if(S.pm!==P.mois){S.price.sp=f(PLAF.sp);S.price.go=f(PLAF.go);S.pm=P.mois}
-  if(S.pe!==P.edu){S.price.el=f(P.hc,4);S.pe=P.edu}
+  if(!S.pm||S.pm<P.mois){S.price.sp=f(PLAF.sp);S.price.go=f(PLAF.go);S.pm=P.mois}
+  if(!S.pe||S.pe<P.edu){S.price.el=f(P.hc,4);S.pe=P.edu}
+  S.lastPrices={...P};
   const ea=$('esrc');if(ea){ea.textContent='tarif EDF Guadeloupe au '+duFr(P.edu);if(/^https:\/\//.test(P.esrc||''))ea.href=P.esrc}
   const now=new Date(),cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),w=$('pwarn');
   if(cur>P.mois){w.hidden=false;w.textContent='Les plafonds de '+moisFr(cur)+' ne sont pas encore intégrés : les prix affichés sont ceux de '+moisFr(P.mois)+'. Vérifie le prix à la pompe et corrige le champ « Prix payé ».'}else w.hidden=true;
@@ -1304,7 +1358,7 @@ function vTop(){const b=$('veh').closest('.box'),go=()=>window.scrollTo({top:Mat
 function sTop(el){const go=()=>window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-64),behavior:'auto'});go();setTimeout(go,380)}
 const touchNarrow=()=>matchMedia('(pointer:coarse) and (max-width:900px)').matches;
 $('veh').addEventListener('focus',()=>{loadVeh();if(S.veh)$('veh').select();else if(VM&&!$('veh').value.trim())vOpen();if(matchMedia('(pointer:coarse) and (max-width:900px)').matches)vTop()});
-$('veh').addEventListener('input',()=>{if(!$('veh').value.trim()&&S.veh){S.veh=null;if(S.majauto&&S.maj===S.majauto){S.maj='0';$('maj').value='0'}S.majauto='';vInfo();update()}vOpen()});
+$('veh').addEventListener('input',()=>{if(!$('veh').value.trim()&&S.veh){S.veh=null;if(S.majauto&&S.maj===S.majauto){S.maj='0';$('maj').value='0'}S.majauto='';syncFm();vInfo();update()}vOpen()});
 $('veh').addEventListener('keydown',ev=>{const lb=$('vlb'),items=[...lb.querySelectorAll('li[data-k]')];
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){if(lb.hidden)vOpen();if(!items.length)return;ev.preventDefault();vact=(vact+(ev.key==='ArrowDown'?1:-1)+items.length)%items.length;vRender()}
   else if(ev.key==='Enter'){const it=items[vact];if(!lb.hidden&&it){ev.preventDefault();vClick(it)}}
@@ -1323,7 +1377,7 @@ function vClick(li){const k=li.dataset.k,i=+k.slice(1);
 $('veh').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===$('veh'))return;$('vlb').hidden=true;vst=null;$('veh').setAttribute('aria-expanded','false');$('veh').value=S.veh?S.veh.n:''},180));
 $('vlb').addEventListener('mousedown',ev=>ev.preventDefault());
 $('vlb').addEventListener('click',ev=>{const li=ev.target.closest('li[data-k]');if(li)vClick(li)});
-$('vrec').addEventListener('click',ev=>{const xb=ev.target.closest('[data-rx]');if(xb){const i=+xb.dataset.rx,x=(S.vehs||[])[i];if(x){S.vehs.splice(i,1);if(S.veh&&S.veh.n===x.n){S.veh=null;$('veh').value='';if(S.majauto&&S.maj===S.majauto){S.maj='0';$('maj').value='0'}S.majauto=''}vInfo();update()}return}
+$('vrec').addEventListener('click',ev=>{const xb=ev.target.closest('[data-rx]');if(xb){const i=+xb.dataset.rx,x=(S.vehs||[])[i];if(x){S.vehs.splice(i,1);if(S.veh&&S.veh.n===x.n){S.veh=null;$('veh').value='';if(S.majauto&&S.maj===S.majauto){S.maj='0';$('maj').value='0'}S.majauto=''}syncFm();vInfo();update()}return}
   const b=ev.target.closest('[data-r]'),x=b&&(S.vehs||[])[+b.dataset.r];if(x&&!(S.veh&&S.veh.n===x.n))applyVeh(null,x,true,true)});
 $('vmore').addEventListener('click',()=>{vX=!vX;vInfo()});
 vInfo();
@@ -1352,25 +1406,25 @@ function drawPf(){const r=R,s=$('pf'),w=$('pfw');const legs=r&&r.ok?r.legs.filte
     `<text x="${pl-6}" y="${Y(zm)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${Math.round(zm)} m</text><text x="${pl-6}" y="${Y(0)+4}" text-anchor="end" font-size="12" fill="var(--mut)">0 m</text><circle cx="${X(D[im])}" cy="${Y(zm)}" r="3.5" fill="var(--route)"/>`+fs;
   $('pfc').innerHTML=esc('Profil de l\'aller : '+f(acc/1000,1)+' km, +'+f(r.DP,0)+' m / −'+f(r.DM,0)+' m, point haut '+Math.round(zm)+' m.')+'<span class="pfl"><span><i style="background:var(--route)"></i>Altitude (m, à gauche)</span><span><i style="background:var(--fuel)"></i>'+(r.el?'Énergie consommée':'Carburant consommé')+' depuis A ('+uq+', à droite)</span></span>'}
 new ResizeObserver(()=>drawPf()).observe($('pf'));
-$('rt').checked=S.rt;$('rt').addEventListener('change',()=>{S.rt=$('rt').checked;update()});
+$('rt').checked=S.rt;$('rt').addEventListener('change',()=>{S.rt=$('rt').checked;update();frameRoute()});
 $('mylx').addEventListener('click',ev=>{const b=ev.target.closest('[data-ux]');if(b)useLx(b.dataset.ux)});
 $('opts').addEventListener('click',ev=>{const b=ev.target.closest('[data-sp]');if(!b)return;const i=$(b.dataset.sp),dj=b.dataset.sp==='jpm',mx=dj?31:99;
   const v=Math.round(pn(i.value))||(dj?20:1);i.value=String(Math.max(1,Math.min(mx,v+(+b.dataset.d))));i.dispatchEvent(new Event('input',{bubbles:true}))});
 $('dt').checked=!!S.dt;$('jpmw').hidden=!S.dt;bind('jpm','jpm');
-$('dt').addEventListener('change',()=>{S.dt=$('dt').checked;S.dtx=true;$('jpmw').hidden=!S.dt;if(S.dt&&S.stops.length===2){if(LX.dom)S.stops[0]=lxStop('dom');if(LX.trv)S.stops[1]=lxStop('trv');if(LX.dom||LX.trv)focusOn(S.stops.filter(Boolean))}if(S.dt&&!S.rt){S.rt=true;$('rt').checked=true}drawStops();update()});
+$('dt').addEventListener('change',()=>{S.dt=$('dt').checked;S.dtx=true;$('jpmw').hidden=!S.dt;if(S.dt&&S.stops.length===2){if(LX.dom)S.stops[0]=lxStop('dom');if(LX.trv)S.stops[1]=lxStop('trv');}if(S.dt&&!S.rt){S.rt=true;$('rt').checked=true}drawStops();update();if(S.dt)frameRoute()});
 function syncFuel(){if(!['sp','go','el'].includes(S.fuel))S.fuel='sp';document.querySelector(`input[name=fuel][value=${S.fuel}]`).checked=true;$('price').value=S.price[S.fuel]??'';
   const el=isEl();$('pu').textContent=el?'€/kWh':'€/L';$('cu').textContent=el?'kWh/100 km':'L/100 km';$('conso').value=el?S.consoEl:S.conso;drawChips();
   if(el){$('plaf').innerHTML='EDF Guadeloupe au '+esc(duFr(P.edu))+' : <button class="lnk" type="button" data-e="hc">heures creuses '+f(P.hc,4)+'</button> · <button class="lnk" type="button" data-e="hp">heures pleines '+f(P.hp,4)+'</button> €/kWh. Borne publique : prix affiché.';
     $('plaf').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{S.price.el=f(P[x.dataset.e],4);syncFuel();update()})}
   else{$('plaf').innerHTML='Plafond au '+esc(duFr(P.du))+' : '+f(PLAF[S.fuel])+' €/L. <button class="lnk" type="button" id="rst">Rétablir</button>';
-    $('rst').onclick=()=>{S.price[S.fuel]=f(PLAF[S.fuel]);syncFuel();update()}}}
+    $('rst').onclick=()=>{S.price[S.fuel]=f(PLAF[S.fuel]);syncFuel();update()}}syncFm();crCalc()}
 document.querySelectorAll('input[name=fuel]').forEach(r=>r.addEventListener('change',()=>{S.fuel=r.value;syncFuel();update()}));
 $('price').addEventListener('input',()=>{S.price[S.fuel]=$('price').value;update()});
 const BAR=[[0.529,0.316,1065,0.370],[0.606,0.340,1330,0.407],[0.636,0.357,1395,0.427],[0.665,0.374,1457,0.447],[0.697,0.394,1515,0.470]],CVN=['3 CV et moins','4 CV','5 CV','6 CV','7 CV et plus'];
-function rateBar(){const b=BAR[Math.max(0,Math.min(4,+S.cv||0))],D=pn(S.kpa);let r=!(D>5000)?b[0]:D<=20000?(D*b[1]+b[2])/D:b[3];return r*(S.fuel==='el'?1.2:1)}
+function rateBar(){if(S.veh?.bus)return NaN;const b=BAR[Math.max(0,Math.min(4,+S.cv||0))],D=pn(S.kpa);let r=!(D>5000)?b[0]:D<=20000?(D*b[1]+b[2])/D:b[3];return r*(S.fuel==='el'?1.2:1)}
 function syncFm(){if(!['bar','lib','pro'].includes(S.fm))S.fm='bar';const pro=S.fm==='pro';document.querySelector(`input[name=fm][value=${S.fm}]`).checked=true;$('fbar').hidden=S.fm!=='bar';$('flib').hidden=S.fm==='bar';
   $('fpro').hidden=!pro;$('copypro').hidden=!pro;$('fprob').hidden=!pro;$('fftw').hidden=!pro;$('tkml').textContent=pro?'Tarif facturé au km':'Tarif';$('tkmu').textContent=pro&&S.tva!=='na'?'€ HT/km':'€/km';
-  $('fhint').textContent=pro?'Pour refacturer un déplacement à un client : le tarif au km est mis en avant dans le récap, avec forfait et TVA si besoin. La distance totale reprend aller-retour et nombre de fois.':S.fm==='lib'?'Ton propre tarif : remboursement par un employeur, défraiement d\'association…':'Taux appliqué : '+f(rateBar(),3)+' €/km'+(pn(S.kpa)>5000?' (moyenne sur '+f(pn(S.kpa),0)+' km/an)':' (tranche jusqu\'à 5 000 km/an)')+'. Couvre carburant, entretien, assurance et dépréciation.'}
+  $('fhint').textContent=pro?'Pour refacturer un déplacement à un client : le tarif au km est mis en avant dans le récap, avec forfait et TVA si besoin. La distance totale reprend aller-retour et nombre de fois.':S.fm==='lib'?'Ton propre tarif : remboursement par un employeur, défraiement d\'association…':S.veh?.bus?'Barème automobile indisponible pour ce véhicule. Choisis ton tarif si nécessaire.':'Taux appliqué : '+f(rateBar(),3)+' €/km'+(pn(S.kpa)>5000?' (moyenne sur '+f(pn(S.kpa),0)+' km/an)':' (tranche jusqu\'à 5 000 km/an)')+'. Couvre carburant, entretien, assurance et dépréciation.'}
 document.querySelectorAll('input[name=fm]').forEach(r=>r.addEventListener('change',()=>{S.fm=r.value;syncFm();update()}));
 $('cv').value=S.cv;$('cv').addEventListener('change',()=>{S.cv=$('cv').value;syncFm();update()});
 
@@ -1382,10 +1436,28 @@ $('tva').value=S.tva||'na';$('tva').addEventListener('change',()=>{S.tva=$('tva'
 /* calcul */
 let R=null;const cache=new Map();
 const isEl=()=>S.fuel==='el';
-/* trajet : chaque tronçon a ses itinéraires possibles (le plus rapide d'abord) et, si on a choisi d'y passer par un point de la carte,
-   un itinéraire « personnalisé » (S.cu : points de passage par tronçon, dans l'ordre du trajet). Le choix se fait tronçon par tronçon
-   (S.av : 'v0', 'v1'… ou 'c'), et le retour d'un aller-retour à part (clé '…|r' ; 'cr' = passage propre au retour). Par défaut, le
-   retour reprend le chemin de l'aller. OV : choix forcés, pour comparer les itinéraires */
+/* Séparer la géométrie orientée (commune à tous les calculs) des choix de
+   l'utilisateur. La clé de réglage |r désigne le retour de cette étape. */
+const edgeKey=(a,b)=>[a.e,a.f,b.e,b.f].join();
+function routesFor(a,b,key,ret){
+  const ck='routes|'+edgeKey(a,b);
+  if(!cache.has(ck)){
+    const first=route(a,b,true);
+    cache.set(ck,first?alts(a,b,first):null);
+  }
+  const base=cache.get(ck);
+  if(!base)return null;
+  const list=base.slice();
+  list.nm=base.nm.map((name,i)=>name||('itinéraire '+(i+1)));
+  list.ids=base.map((_,i)=>'v'+i);
+  const custom=cust(key,a,b);
+  if(custom){
+    list.push(custom);
+    list.nm.push('personnalisé');
+    list.ids.push(ret?'cr':'c');
+  }
+  return list;
+}
 const nid=v=>typeof v==='number'?'v'+v:v,VSN=new Map();
 function viaSn(v){const k=(+v.x).toFixed(2)+','+(+v.y).toFixed(2);let s=VSN.get(k);if(!s){const n=snap(+v.x,+v.y);s={x:+v.x,y:+v.y,e:n.e,f:n.f};VSN.set(k,s)}return s}
 /* passages sans demi-tour. Un point de passage sert à dire « par cette route » : s'il oblige à revenir sur ses pas, on cherche à le
@@ -1434,6 +1506,38 @@ const COR=[
 const coI=()=>{const n=COR.length,i=Math.round(+S.coq)||0;return ((i%n)+n)%n},coJ=r=>{const i=coI();return COR[i](r&&r.co2||1,r)?i:0},coRef=(kg,i,r)=>COR[i](kg,r)||COR[0](kg);
 const nr=x=>{const r=x<10?Math.round(x*10)/10:Math.round(x);return f(r,r%1?1:0)};
 function massEff(){const m=pn(S.mass)>0?pn(S.mass):1400;if(mKind()==='ptac')return m;return m+addM0()}
+function inputIssue(){
+  const given=k=>String(S[k]??'').trim()!=='';
+  const int=(k,max)=>{const n=pn(S[k]);return Number.isSafeInteger(n)&&n>=1&&n<=max};
+  if(!(pn(S.price[S.fuel])>0))return ['price','Indique un prix supérieur à zéro.'];
+  if(!(pn(isEl()?S.consoEl:S.conso)>0))return ['conso','Indique une consommation supérieure à zéro.'];
+  if(!int('reps',99))return ['reps','Indique un nombre entier de trajets entre 1 et 99.'];
+  if(S.dt&&!int('jpm',31))return ['jpm','Indique un nombre entier de jours entre 1 et 31.'];
+  if(given('ovr')&&!(pn(S.ovr)>0))return ['ovr','La distance au compteur doit être positive ou vide.'];
+  if(given('maj')&&!(pn(S.maj)>-100))return ['maj','Vérifie le pourcentage de majoration.'];
+  if(given('mass')&&!(pn(S.mass)>0))return ['mass','Vérifie la masse du véhicule.'];
+  if(given('load')&&!(pn(S.load)>=0&&pn(S.load)<=5000))return ['load','Indique une charge entre 0 et 5 000 kg.'];
+  if(!int('occ',occMax()))return ['occ','Indique entre 1 et '+occMax()+' personnes à bord.'];
+  if(!int('pax',Number.MAX_SAFE_INTEGER))return ['pax','Indique un nombre entier de personnes pour le partage.'];
+  if(S.fm==='bar'&&!S.veh?.bus&&given('kpa')&&!(pn(S.kpa)>=0))return ['kpa','Vérifie le kilométrage annuel.'];
+  if(S.fm!=='bar'&&given('tkm')&&!(pn(S.tkm)>0))return ['tkm','Le tarif au kilomètre doit être positif.'];
+  if(S.fm==='pro'&&given('fft')&&!(pn(S.fft)>=0))return ['fft','Vérifie le forfait de déplacement.'];
+  return null;
+}
+let invalidField;
+function showIssue(problem){
+  if(invalidField)invalidField.removeAttribute('aria-invalid');
+  invalidField=problem?$(problem[0]):null;
+  if(invalidField)invalidField.setAttribute('aria-invalid','true');
+  $('issue').hidden=!problem;
+  $('issue').textContent=problem?problem[1]+' Corriger':'';
+  for(const id of ['copy','copypro','cpro','ctsv'])$(id).disabled=!!problem;
+}
+$('issue').onclick=()=>{
+  if(!invalidField)return;
+  const d=invalidField.closest('details');if(d)d.open=true;
+  invalidField.focus();invalidField.scrollIntoView({block:'center'});
+};
 function compute(OV){
   const st=S.stops.filter(Boolean),legs=[];let km=0,kmR=0,ferry=0,loose=false;const el=isEl(),AV=S.av||{},sel=k=>OV&&k in OV?OV[k]:AV[k];
   const cmes=!el&&S.creal&&S.relief!==false?pn(S.conso):0,cm=cmes>0?cmes:0;
@@ -1445,60 +1549,95 @@ function compute(OV){
      d'après les consommations simulées par pente du NREL (Wood et al., 2014 : berline thermique 1,9 fois la conso du plat à +5 %, encore 0,69 fois à −5 %) */
   const kd=hyb?.8:.4;
   const seg=(ds,dz)=>el?bm*ds+(dz>0?kz*dz:kr*dz):Math.max(0,bm*ds+kz*(dz>0?dz:kd*dz));
-  /* dénivelé et carburant d'un itinéraire, dans son sens ou dans l'autre (retour) */
-  const fuel=(v,rev)=>{if(!v.pf)v.pf=prof(v.pc);const D=v.pf.D,Z=v.pf.Z;let dp=0,dm=0,fu=0;
-    for(let k=1;k<D.length;k++){const ds=D[k]-D[k-1],dz=rev?Z[k-1]-Z[k]:Z[k]-Z[k-1];if(dz>0)dp+=dz;else dm-=dz;fu+=seg(ds,dz)}return {dp,dm,fu:Math.max(0,fu)}};
-  const sum=(v,rev)=>{const q=fuel(v,rev);return {l:v.l,dp:q.dp,dm:q.dm,fu:q.fu,lit:relOn?q.fu:bm*v.l}};
+  /* Chaque profil est échantillonné dans le sens réel du parcours. */
+  const sum=v=>{
+    if(!v.pf)v.pf=prof(v.pc);
+    const {D,Z}=v.pf;let dp=0,dm=0,fu=0;
+    for(let i=1;i<D.length;i++){
+      const dz=Z[i]-Z[i-1];
+      if(dz>0)dp+=dz;else dm-=dz;
+      fu+=seg(D[i]-D[i-1],dz);
+    }
+    fu=Math.max(0,fu);
+    return {l:v.l,dp,dm,fu,lit:relOn?fu:bm*v.l};
+  };
   let DP=0,DM=0,DPR=0,DMR=0,FG=0,FB=0,FL=0,FLR=0;
-  if(G)for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];
-    if(G.COMP[G.EA[a.e]]!==G.COMP[G.EA[b.e]]){legs.push({a,b,ferry:true});ferry++;continue}
-    const key=[a.e,a.f,b.e,b.f].join();let r0=cache.get(key);if(!r0){r0=route(a,b,true);cache.set(key,r0)}
-    if(!r0){legs.push({a,b,ferry:true});ferry++;continue}
-    let AL=cache.get(key+'|a');if(!AL){AL=alts(a,b,r0);cache.set(key+'|a',AL)}
-    const O=AL.slice(),CA=cust(key,a,b);O.nm=AL.nm.slice();O.ids=AL.map((_,j)=>'v'+j);O.rev=AL.map(()=>false);if(CA){O.push(CA);O.nm.push('personnalisé');O.ids.push('c');O.rev.push(false)}
-    let ia=O.ids.indexOf(nid(sel(key)));if(ia<0)ia=0;const r=O[ia],q=sum(r,false);
-    DP+=q.dp;DM+=q.dm;FG+=q.fu;FL+=bm*r.l;
-    legs.push({a,b,...r,D:r.pf.D,Z:r.pf.Z,dp:q.dp,dm:q.dm,lit:q.lit,key,O,AL:O.length>1?O:null,ai:ia,oid:O.ids[ia],vs:O.length>1?O.map(v=>sum(v,false)):null});
-    km+=r.l/1000;loose=loose||r.loose}
+  const grey=[];
+  const appendLeg=(a,b,fw=null)=>{
+    const ret=!!fw,key=ret?fw.key+'|r':edgeKey(a,b);
+    const separate=G.COMP[G.EA[a.e]]!==G.COMP[G.EA[b.e]];
+    const O=separate?null:routesFor(a,b,key,ret);
+    if(!O){legs.push({a,b,ferry:true,ret,fw});if(!ret)ferry++;return}
+    const ai=Math.max(0,O.ids.indexOf(nid(sel(key)))),v=O[ai];
+    const vs=O.length>1?O.map(sum):null,q=vs?vs[ai]:sum(v);
+    const leg={a,b,...v,D:ret?null:v.pf.D,Z:ret?null:v.pf.Z,dp:q.dp,dm:q.dm,
+      lit:q.lit,key,O,AL:vs?O:null,ai,oid:O.ids[ai],vs,ret,fw};
+    legs.push(leg);
+    loose=loose||v.loose;
+    if(ret){DPR+=q.dp;DMR+=q.dm;FB+=q.fu;FLR+=bm*v.l;kmR+=v.l/1000}
+    else{DP+=q.dp;DM+=q.dm;FG+=q.fu;FL+=bm*v.l;km+=v.l/1000}
+    O.forEach((r,j)=>{
+      if(j!==ai)grey.push({g:fw||leg,id:O.ids[j],r,nm:O.nm[j],dc:!!r.dc,ret});
+    });
+  };
+  if(G)for(let i=1;i<st.length;i++)appendLeg(st[i-1],st[i]);
   const nA=legs.length;
-  if(S.rt&&G)for(let i=nA-1;i>=0;i--){const g=legs[i];if(g.ferry){legs.push({a:g.b,b:g.a,ferry:true,ret:true});continue}
-    const key=g.key+'|r',RL=g.O.slice(),CR=cust(key,g.b,g.a);RL.nm=g.O.nm.map((n,j)=>g.O.ids[j]==='c'?'personnalisé (même chemin qu’à l’aller)':n);RL.ids=g.O.ids.slice();RL.rev=g.O.ids.map(()=>true);
-    if(CR){RL.push(CR);RL.nm.push('personnalisé');RL.ids.push('cr');RL.rev.push(false)}
-    let ir=RL.ids.indexOf(nid(sel(key)??g.oid));if(ir<0)ir=RL.ids.indexOf(g.oid);if(ir<0)ir=0;const v=RL[ir],q=sum(v,RL.rev[ir]);
-    DPR+=q.dp;DMR+=q.dm;FB+=q.fu;FLR+=bm*v.l;kmR+=v.l/1000;
-    legs.push({a:g.b,b:g.a,...v,D:null,Z:null,dp:q.dp,dm:q.dm,lit:q.lit,key,AL:RL.length>1?RL:null,ai:ir,oid:RL.ids[ir],rv:RL.rev[ir],vs:RL.length>1?RL.map((w,j)=>sum(w,RL.rev[j])):null,ret:true,fw:g})}
-  /* en gris sur la carte : les itinéraires possibles qui ne sont pris ni à l'aller ni au retour */
-  const grey=[];for(const g of legs)if(!g.ret&&g.O){const rl=legs.find(x=>x.fw===g),u=new Set([g.oid,rl&&rl.oid]);
-    g.O.forEach((r,j)=>{if(!u.has(g.O.ids[j]))grey.push({g,id:g.O.ids[j],r,nm:g.O.nm[j],dc:!!r.dc})});
-    if(rl&&rl.AL){const j=rl.AL.ids.indexOf('cr');if(j>=0&&rl.oid!=='cr')grey.push({g,id:'cr',r:rl.AL[j],nm:'personnalisé du retour',ret:true})}}
-  const L0=st.length===2&&nA===1&&!legs[0].ferry?legs[0]:null,R0=L0&&legs.find(x=>x.fw===L0),rov=R0&&R0.oid!==L0.oid?(R0.AL?R0.AL.nm[R0.ai]:''):null;
+  if(S.rt)for(let i=nA-1;i>=0;i--)appendLeg(legs[i].b,legs[i].a,legs[i]);
+  const L0=nA===1&&!legs[0].ferry?legs[0]:null;
+  const R0=L0&&S.rt?legs[1]:null;
+  const rov=R0&&R0.O?(R0.AL?R0.O.nm[R0.ai]:R0.roads.join(' · ')||'voirie locale'):null;
   const ov=pn(S.ovr),base=ov>0?ov:km,reps=Math.max(1,Math.round(pn(S.reps))||1),mult=(S.rt?2:1)*reps,div=!!S.rt&&!(ov>0)&&Math.abs(kmR-km)>1e-9;
   const total=div?(km+kmR)*reps:base*mult,rel=relOn&&FL>0,extra=rel?((FG-FL)+(S.rt?FB-FLR:0))*reps:0;
   const lit=Math.max(0,total*(conso*(1+maj/100)+cl)/100+extra),cost=lit*price,co2=lit*(el?CO2F.el:S.fuel==='go'?CO2F.go:CO2F.sp);
   const rate=S.fm==='bar'?rateBar():pn(S.tkm),frais=Number.isFinite(rate)&&rate>0?(S.fm==='pro'?Math.round((div?Math.round(total*10):Math.round(base*10)*mult)*rate*10)/100:total*rate):NaN,pax=Math.max(1,Math.round(pn(S.pax))||1);
   const fft=pn(S.fft)>0?pn(S.fft)*reps:0,ht=(Number.isFinite(frais)?frais:0)+fft,tv=S.tva==='na'?0:+S.tva||0,tva=Math.round(ht*tv)/100,jpm=Math.max(1,Math.round(pn(S.jpm))||20);
   const dur=ov>0?0:legs.reduce((a,g)=>a+(g.ferry?0:g.t||0),0),durA=ov>0?0:legs.reduce((a,g)=>a+(g.ferry||g.ret?0:g.t||0),0);
-  return {dur,durA,alts:L0&&L0.AL?L0.AL:null,ai:L0?L0.ai:0,k0:L0?L0.key:'',rov,grey,nA,bm,kz,kr,kd,cm,FG,FL,FB,FLR,litA:rel?FG:FL,litR:rel?FB:FLR,st,legs,km,kmR,div,ferry,loose,ov,reps,mult,conso,maj,cl,dM,co2,price,total,lit,cost,rate,frais,pax,rel,extra,DP,DM,DPR,DMR,el,fft,ht,tv,tva,ttc:ht+tva,jpm,ok:!!G&&st.length>=2&&Number.isFinite(cost)};
+  const problem=inputIssue();
+  return {problem,dur,durA,alts:L0&&L0.AL?L0.AL:null,ai:L0?L0.ai:0,k0:L0?L0.key:'',rov,grey,nA,bm,kz,kr,kd,cm,FG,FL,FB,FLR,litA:rel?FG:FL,litR:rel?FB:FLR,st,legs,km,kmR,div,ferry,loose,ov,reps,mult,conso,maj,cl,dM,co2,price,total,lit,cost,rate,frais,pax,rel,extra,DP,DM,DPR,DMR,el,fft,ht,tv,tva,ttc:ht+tva,jpm,ok:!problem&&!!G&&st.length>=2&&Number.isFinite(cost)};
 }
 const UN=()=>isEl()?{q:'kWh',c:'kWh/100 km',p:'€/kWh',w:'Coût estimé de l\'électricité',n:'électricité'}:{q:'L',c:'L/100 km',p:'€/L',w:'Coût estimé du carburant',n:S.fuel==='go'?'gazole':'sans-plomb'};
 /* clins d'œil : une bulle rare après un nouveau trajet, et un mode nids-de-poule caché (5 touches sur le logo), pour rire */
 let RK0=null,NP=false,lgT=[];const BUL=['Trajet calculé. Relief compris, nids-de-poule non compris.','Trajet calculé. Pense à slalomer entre les nids-de-poule.','Trajet calculé. Les ronds-points sont offerts.'];
 document.querySelector('.brand .logo').addEventListener('click',()=>{const t=Date.now();lgT=lgT.filter(x=>t-x<3000);lgT.push(t);if(lgT.length<5)return;lgT=[];NP=!NP;update();
   msg(!NP?'Mode nids-de-poule désactivé. Les vrais, eux, sont toujours là.':R&&R.ok?'Mode nids-de-poule (pour rire) : '+R.np+' trous évités sur ce trajet. Touche 5 fois le logo pour l’enlever.':'Mode nids-de-poule (pour rire) activé : pose un trajet pour les voir.')});
+// Un relevé porte sur un aller donné. L'énergie et le nombre de voyages n'en changent pas le tracé.
+function tripId(){
+  return JSON.stringify(S.stops.map(s=>s?[s.x,s.y]:null));
+}
+function outboundId(r){
+  return JSON.stringify(r.legs.filter(g=>!g.ret).map(g=>[g.key,g.oid,g.cu?S.cu[g.key]:null]));
+}
+let lastMap=null;
 function update(){
-  save();if(G)S.stops=S.stops.map(resolve);R=compute();const r=R,u=UN();
+  if(G)S.stops=S.stops.map(resolve);
+  if(pn(S.occ)>occMax()){S.occ=String(occMax());$('occ').value=S.occ}
+  let r=compute();
+  const id=tripId(),out=G?outboundId(r):'';
+  if(S.ovr&&S.meterTrip&&(id!==S.meterTrip||G&&S.meterPath&&out!==S.meterPath)){
+    S.ovr='';$('ovr').value='';r=compute();
+    toast('Trajet modifié. La distance est de nouveau calculée.');
+  }
+  S.meterTrip=S.ovr&&r.st.length>1?id:'';
+  S.meterPath=S.meterTrip?(out||S.meterPath):'';
+  R=r;showIssue(r.problem);const u=UN();
   if(r.ok){const ks=new Set(r.legs.map(g=>g.key).filter(Boolean)),keep=q=>ks.has(q)||q.endsWith('|r')&&ks.has(q.slice(0,-2));for(const o of [S.av||{},S.cu||{}])for(const q in o)if(!keep(q))delete o[q]}
+  save();
+  const shape=[id,NP,...r.legs.flatMap(g=>[g.pts,g.ret]),...r.grey.map(x=>x.r.pts)];
+  if(!lastMap||shape.length!==lastMap.length||shape.some((v,i)=>v!==lastMap[i])){
+    lastMap=shape;
   const ps=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');let h='';
   for(const s of r.st)if(s.e!=null&&s.d>120){const q=s.rx!=null?[s.rx,s.ry]:at(s.e,s.f).slice(1);h+=`<line class="rt a" x1="${s.x}" y1="${s.y}" x2="${q[0]}" y2="${q[1]}"/>`}
   for(const x of r.grey||[]){const p=ps(x.r.pts);h+=`<polyline class="rt c cv" points="${p}"/><polyline class="rt v" points="${p}"/>`}
-  for(const g of r.legs){if(g.ferry)h+=`<line class="rt f" x1="${g.a.x}" y1="${g.a.y}" x2="${g.b.x}" y2="${g.b.y}"/>`;else{const p=ps(g.pts);h+=`<polyline class="rt c" points="${p}"/><polyline class="rt l" points="${p}"/>`}}
+  for(const g of r.legs){if(g.ferry)h+=`<line class="rt f" x1="${g.a.x}" y1="${g.a.y}" x2="${g.b.x}" y2="${g.b.y}"/>`;else if(g.ret){h+=`<polyline class="rt back" points="${ps(g.pts)}"/>`}else{const p=ps(g.pts);h+=`<polyline class="rt c" points="${p}"/><polyline class="rt l" points="${p}"/>`}}
   if(NP&&r.ok){const P=r.legs.flatMap(g=>g.pts||[]),n=Math.min(150,Math.max(3,Math.round(r.km*1.6)));let sd=Math.round(r.km*1000)||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
     for(let i=0;i<n&&P.length>1;i++){const j=Math.floor(rnd()*(P.length-1)),u=rnd(),x=P[j][0]+(P[j+1][0]-P[j][0])*u,y=P[j][1]+(P[j+1][1]-P[j][1])*u;
       h+=`<line class="np" x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${(x+.001).toFixed(3)}" y2="${y.toFixed(2)}"/><line class="np i" x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${(x+.001).toFixed(3)}" y2="${y.toFixed(2)}"/>`}r.np=n}
-  gRt.innerHTML=h;sched();
+    gRt.innerHTML=h;
+  }
+  sched();
   {const rk=r.ok?r.st.map(s=>s.x.toFixed(1)+','+s.y.toFixed(1)).join('|')+'|'+(r.ai||0):'';if(rk&&RK0!==rk){if(RK0!==null&&Math.random()<.1)setTimeout(()=>{if(!mst.textContent)msg(BUL[Math.floor(Math.random()*BUL.length)])},500);RK0=rk}}
   {const mj=+String(S.maj||'').replace(',','.')||0;$('fsum').textContent=[$('relief').checked?'relief compris':'sans relief',mj?'+'+f(mj,0)+' %':'',r.ov>0?'distance compteur':'',f(massEff(),0)+' kg'+(occN()>1&&mKind()!=='ptac'?' ('+occN()+' pers.)':'')].filter(Boolean).join(' · ')}
-  {if(String(occN())!==String(S.occ).trim()&&pn(S.occ)>occMax()){S.occ=String(occMax());$('occ').value=S.occ}
+  {
    const k=mKind(),pt=k==='ptac';$('massh').textContent=pt?'PTAC : le véhicule plein, personnes et chargement compris.':k==='essai'?'Machine et pilote, à l’essai : le pilote est compris.':k==='vide'?'Poids à vide de la fiche : la source ne dit pas si le conducteur est compris (±75 kg).':'En ordre de marche, conducteur compris (75 kg) : case G de la carte grise.';
    $('loadh').textContent=pt?'Déjà compris dans le PTAC.':'En charge : '+f(massEff(),0)+' kg.';
    $('occh').textContent=pt?'Sans effet : le PTAC compte le véhicule plein.':occMax()===2?'Pilote compris, passager en plus (75 kg) : 2 au plus.':'Conducteur compris. 75 kg par adulte en plus.'}
@@ -1514,18 +1653,18 @@ function update(){
   const coT=r.ok&&r.co2>0?`<button type="button" class="tb co" title="Autre repère"><span>${coRef(r.co2,coJ(r),r)}${pp?` · ${f(r.co2/on,r.co2/on<10?1:0)} kg par pers.`:''}</span><em class="cop" aria-hidden="true">+</em><span class="sr">Autre repère</span><b>≈ ${nr(r.co2)} kg <small>CO₂e</small></b></button>`:'';
   $('ext').innerHTML=r.ok?vT+duT+coT+govT+proT+(S.dt?`<div><span>Sur un mois (${r.jpm} jours${S.rt?', aller-retour':''})</span><b>${f(r.cost*r.jpm)} €</b></div>`:'')+(r.pax>1?`<div><span>Coût par personne (÷ ${r.pax})</span><b>${f(r.cost/r.pax)} €</b></div>`:'')+(!pro&&S.fk&&Number.isFinite(r.frais)&&!(S.fm==='bar'&&S.veh&&S.veh.bus)?`<p class="exth">${esc(flh)}</p><div class="ik"><span>${esc(fl)}</span><b>${f(r.frais)} €</b></div>`:''):'';
   if(!r.ok){['cost','lit','km','ckm'].forEach(i=>$(i).textContent='—');
-    $('rnote').textContent=!G?'Chargement du réseau routier…':r.st.length<2?(S.dt&&S.stops.length===2?(r.st.length?'Touche maintenant ton lieu de travail sur la carte, ou cherche son adresse.':'Touche ton domicile sur la carte, puis ton lieu de travail. Tu peux aussi chercher les adresses dans « Itinéraire ».'):'Choisis un départ et une arrivée : touche la carte ou cherche un lieu.'):'Vérifie le prix et la consommation (nombres attendus).'}
+    $('rnote').textContent=r.problem?'':!G?'Chargement du réseau routier…':r.st.length<2?(S.dt&&S.stops.length===2?(r.st.length?'Touche maintenant ton lieu de travail sur la carte, ou cherche son adresse.':'Touche ton domicile sur la carte, puis ton lieu de travail. Tu peux aussi chercher les adresses dans « Itinéraire ».'):'Choisis un départ et une arrivée : touche la carte ou cherche un lieu.'):'Vérifie le prix et la consommation (nombres attendus).'}
   else{$('cost').textContent=f(r.cost)+' €';$('lit').textContent=f(r.lit,1);$('km').textContent=f(r.total,r.total<100?1:0);
     $('ckm').textContent=f(r.total>0?r.cost/r.total:(r.conso*(1+r.maj/100)+r.cl)/100*r.price,3);
-    $('rnote').textContent=(S.rt?'Aller-retour':'Aller simple')+(r.reps>1?' × '+r.reps:'')+' · '+f(r.cm||r.conso,1)+' '+u.c+(r.cm?' mesurés':'')+(r.maj?' +'+f(r.maj,0)+' %':'')+(r.cl>=.05?' · charge +'+f(r.cl,1)+' '+u.c:'')+' · '+u.n+' à '+f(r.price,r.el?4:2)+' '+u.p+(r.rel&&Math.abs(r.extra)>=.05?' · relief '+(r.extra>=0?'+':'−')+f(Math.abs(r.extra),1)+' '+u.q:'')+(r.ov>0?' · distance saisie':'')+(r.ferry?' · '+r.ferry+' traversée'+(r.ferry>1?'s':'')+' en bateau non comptée'+(r.ferry>1?'s':''):'')+(r.loose?' · sens unique ignoré sur un tronçon (données incomplètes)':'')+(r.grey&&r.grey.length?' · '+(r.grey.length>1?'autres itinéraires':'autre itinéraire')+' en gris sur la carte':'')}
-  {const pr=r.price,ce=x=>Number.isFinite(x*pr)?f(x*pr)+' €':'—';
+    $('rnote').textContent=(S.rt?'Aller-retour':'Aller simple')+(r.reps>1?' × '+r.reps:'')+' · '+f(r.cm||r.conso,1)+' '+u.c+(r.cm?' mesurés':'')+(r.maj?' +'+f(r.maj,0)+' %':'')+(r.cl>=.05?' · charge +'+f(r.cl,1)+' '+u.c:'')+' · '+u.n+' à '+f(r.price,r.el?4:2)+' '+u.p+(r.rel&&Math.abs(r.extra)>=.05?' · relief '+(r.extra>=0?'+':'−')+f(Math.abs(r.extra),1)+' '+u.q:'')+(r.ov>0?' · distance saisie':'')+(S.rt&&r.kmR>0?' · retour en pointillés':'')+(r.ferry?' · '+r.ferry+' traversée'+(r.ferry>1?'s':'')+' en bateau non comptée'+(r.ferry>1?'s':''):'')+(r.loose?' · sens unique ignoré sur un tronçon (données incomplètes)':'')+(r.grey&&r.grey.length?' · '+(r.grey.length>1?'autres itinéraires':'autre itinéraire')+' en gris sur la carte':'')}
+  {const pr=r.price,ce=x=>r.ok&&Number.isFinite(x*pr)?f(x*pr)+' €':'—';
   $('legs').innerHTML=r.legs.length?r.legs.map(g=>{const t=`${esc(g.a.n)} → ${esc(g.b.n)}`;
-    const cc=v=>Math.round(v.lit*pr*100),lc=g.vs&&Number.isFinite(pr)?Math.min(...g.vs.map(cc)):NaN;
-    const nv=((S.cu||{})[g.key]||[]).length,sl=(g.AL&&g.vs?`<select class="fld lsel" data-k="${esc(g.key)}" aria-label="Itinéraire ${t}${g.ret?' (retour)':''}">${g.vs.map((v,i)=>`<option value="${esc(g.AL.ids[i])}"${i===g.ai?' selected':''}>${esc(cap(g.AL.nm[i]))} · ${f(v.l/1000,1)} km · ${ce(v.lit)}${cc(v)>lc?' (+'+f((cc(v)-lc)/100)+' €)':''}${[i===0?'le plus rapide':'',cc(v)===lc?'le moins cher':'',g.AL[i].dc?'déconseillé':''].filter(Boolean).map(x=>' · '+x).join('')}</option>`).join('')}</select>`:'')+(nv?`<button class="lnk unv" type="button" data-unv="${esc(g.key)}">Retirer ${nv>1?'les '+nv+' passages':'le passage'} choisi${nv>1?'s':''} sur la carte</button>`:'');
-    return `<tr${g.ret?' class="ret"':''}><td><span class="lgn">${t}${g.ret?' <small>retour</small>':''}</span>${sl}</td><td>${g.ferry?'Bateau (pas de liaison routière)':esc(g.roads.join(' · ')||'voirie locale')}</td><td class="n">${g.ferry?'—':f(g.l/1000,1)+' km'+(g.t>0&&!(r.ov>0)?'<small class="ld">'+fmtD(g.t)+'</small>':'')}</td><td class="n">${g.ferry?'—':'+'+f(g.dp,0)+' / −'+f(g.dm,0)+' m'}</td><td class="n">${g.ferry||r.ov>0?'—':ce(g.lit)}</td></tr>`}).join(''):`<tr><td colspan="5" class="mut">${G?'Aucun tronçon pour l\'instant.':'Chargement du réseau routier…'}</td></tr>`;
+    const cc=v=>Math.round(v.lit*pr*100),lc=r.ok&&g.vs&&Number.isFinite(pr)?Math.min(...g.vs.map(cc)):NaN;
+    const nv=((S.cu||{})[g.key]||[]).length,sl=(g.AL&&g.vs&&!(r.ov>0)?`<select class="fld lsel" data-k="${esc(g.key)}" aria-label="Itinéraire ${t}${g.ret?' (retour)':''}">${g.vs.map((v,i)=>`<option value="${esc(g.AL.ids[i])}"${i===g.ai?' selected':''}>${esc(cap(g.AL.nm[i]))} · ${f(v.l/1000,1)} km · ${ce(v.lit)}${cc(v)>lc?' (+'+f((cc(v)-lc)/100)+' €)':''}${[i===0?'le plus rapide':'',cc(v)===lc?'le moins cher':'',g.AL[i].dc?'déconseillé':''].filter(Boolean).map(x=>' · '+x).join('')}</option>`).join('')}</select>`:'')+(nv?`<button class="lnk unv" type="button" data-unv="${esc(g.key)}">Retirer ${nv>1?'les '+nv+' passages':'le passage'} choisi${nv>1?'s':''} sur la carte</button>`:'');
+    return `<tr${g.ret?' class="ret"':''}><td><span class="lgn">${t}${g.ret?' <small>retour</small>':''}</span>${sl}</td><td>${g.ferry?'Bateau (pas de liaison routière)':esc(g.roads.join(' · ')||'voirie locale')}</td><td class="n">${g.ferry?'—':f(g.l/1000,1)+' km'+(g.t>0&&!(r.ov>0)?'<small class="ld">'+fmtD(g.t)+'</small>':'')}</td><td class="n">${g.ferry?'—':'+'+f(g.dp,0)+' / −'+f(g.dm,0)+' m'}</td><td class="n">${!r.ok||g.ferry||r.ov>0?'—':ce(g.lit)}</td></tr>`}).join(''):`<tr><td colspan="5" class="mut">${G?'Aucun tronçon pour l\'instant.':'Chargement du réseau routier…'}</td></tr>`;
   const ft=[];if(r.legs.length>1||r.ov>0||r.reps>1){
     if(r.nA>1||r.ov>0)ft.push(`<tr><td colspan="2">Aller${r.ov>0?' (calcul remplacé par '+f(r.ov,1)+' km saisis)':''}</td><td class="n">${f(r.km,1)} km${r.durA>0?'<small class="ld">'+fmtD(r.durA)+'</small>':''}</td><td class="n">+${f(r.DP,0)} / −${f(r.DM,0)} m</td><td class="n">${r.ov>0?'—':ce(r.litA)}</td></tr>`);
-    if(S.rt&&(r.nA>1||r.ov>0))ft.push(`<tr><td colspan="2">Retour</td><td class="n">${f(r.ov>0?r.km:r.kmR,1)} km${r.dur>r.durA?'<small class="ld">'+fmtD(r.dur-r.durA)+'</small>':''}</td><td class="n">+${f(r.DPR,0)} / −${f(r.DMR,0)} m</td><td class="n">${r.ov>0?'—':ce(r.litR)}</td></tr>`);
+    if(S.rt&&(r.nA>1||r.ov>0))ft.push(`<tr><td colspan="2">Retour</td><td class="n">${f(r.kmR,1)} km${r.dur>r.durA?'<small class="ld">'+fmtD(r.dur-r.durA)+'</small>':''}</td><td class="n">+${f(r.DPR,0)} / −${f(r.DMR,0)} m</td><td class="n">${r.ov>0?'—':ce(r.litR)}</td></tr>`);
     if(S.rt||r.reps>1||r.ov>0)ft.push(`<tr class="tot"><td colspan="2">Total${r.reps>1?' ('+(S.rt?'aller-retour':'trajet')+' × '+r.reps+')':''}</td><td class="n">${f(r.total,1)} km${r.reps===1&&r.dur>0?'<small class="ld">'+fmtD(r.dur)+'</small>':''}</td><td class="n"></td><td class="n">${r.ok?f(r.cost)+' €':'—'}</td></tr>`)}
   $('legsf').innerHTML=ft.join('')}
   drawCalc(r);rzUpd();
@@ -1540,13 +1679,13 @@ const today=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long
 const trajet=r=>r.st.map(s=>s.n).join(' → ')+(S.rt?', aller-retour':'')+(r.reps>1?' × '+r.reps:'');
 /* récap partageable : trajet, coût, frais ; lisible tel quel dans WhatsApp, SMS ou mail */
 /* itinéraires possibles : liste à cocher, avec km, dénivelé et coût de chacun aux réglages actuels */
-function drawAlts(r){const w=$('alts');if(!r.ok||!r.alts){w.hidden=true;w.innerHTML='';return}
-  const k=r.k0,C=r.alts.map((_,i)=>i===r.ai&&r.rov==null?r:compute({[k]:r.alts.ids[i],[k+'|r']:r.alts.ids[i]})),ct=c=>Math.round(c.cost*100),lo=Math.min(...C.map(ct)),kd=c=>Math.round(c.km*10),sh=Math.min(...C.map(kd)),shc=C.some(c=>ct(c)===lo&&kd(c)===sh);
-  w.hidden=false;w.innerHTML='<p class="alth">'+C.length+' itinéraires possibles'+(S.rt?' <small>aller et retour</small>':'')+'</p>'+C.map((c,i)=>{const ch=ct(c)===lo,tg=[i===0?'le plus rapide':'',ch?'le moins cher':'',kd(c)===sh&&!shc?'le plus court':'',r.alts[i].dc?'<span class="dc">déconseillé (bien plus lent)</span>':''].filter(Boolean).join(' · ');
-    return `<button type="button" role="radio" class="alt${i===r.ai?' on':''}" aria-checked="${i===r.ai}" data-a="${i}"><span class="an">${esc(cap(r.alts.nm[i]))}${tg?' <small>'+tg+'</small>':''}</span><span class="ad">${f(c.km,1)} km · ${c.durA>0?fmtD(c.durA)+' · ':''}+${f(c.DP,0)} m · <b>${f(c.cost)} €</b>${ct(c)>lo?' <small title="de plus que le moins cher">(+'+f((ct(c)-lo)/100)+' €)</small>':''}</span></button>`}).join('')+
-    (r.rov!=null?`<p class="hint">Retour ${esc(r.rov)}, choisi dans le détail du trajet · <button class="lnk" type="button" data-rs="1">même itinéraire qu'à l'aller</button></p>`:'')}
+function drawAlts(r){const w=$('alts');if(!r.ok||!r.alts||r.ov>0){w.hidden=true;w.innerHTML='';return}
+  const k=r.k0,C=r.alts.map((_,i)=>i===r.ai?r:compute({[k]:r.alts.ids[i]})),ct=c=>Math.round(c.cost*100),lo=Math.min(...C.map(ct)),kd=c=>Math.round(c.total*10),sh=Math.min(...C.map(kd)),shc=C.some(c=>ct(c)===lo&&kd(c)===sh);
+  w.hidden=false;w.innerHTML='<p class="alth">'+C.length+' itinéraires pour l’aller'+'</p>'+C.map((c,i)=>{const ch=ct(c)===lo,tg=[i===0?'le plus rapide':'',ch?'le moins cher':'',kd(c)===sh&&!shc?'le plus court':'',r.alts[i].dc?'<span class="dc">déconseillé (bien plus lent)</span>':''].filter(Boolean).join(' · ');
+    return `<button type="button" role="radio" class="alt${i===r.ai?' on':''}" aria-checked="${i===r.ai}" data-a="${i}"><span class="an">${esc(cap(r.alts.nm[i]))}${tg?' <small>'+tg+'</small>':''}</span><span class="ad">${f(c.total,1)} km · ${c.dur>0?fmtD(c.dur*c.reps)+' · ':''}+${f((c.DP+c.DPR)*c.reps,0)} m · <b>${f(c.cost)} €</b>${ct(c)>lo?' <small title="de plus que le moins cher">(+'+f((ct(c)-lo)/100)+' €)</small>':''}</span></button>`}).join('')+
+    (r.rov!=null?`<p class="hint">Totaux aller-retour. Retour inchangé (${esc(r.rov)}), modifiable dans « Détail du trajet ».</p>`:'')+(r.reps>1?`<p class="hint">Totaux pour ${r.reps} ${S.rt?'allers-retours':'trajets'}.</p>`:'')}
 function cap(s){s=String(s||'');return s?s[0].toUpperCase()+s.slice(1):s}
-function vl(r){if(!r.alts)return '';const a=r.alts.nm[r.ai];return r.rov!=null?' (aller '+a+', retour '+r.rov+')':' ('+a+')'}
+function vl(r){const a=r.alts?r.alts.nm[r.ai]:'';return r.rov?' ('+(a?'aller '+a+', ':'')+'retour '+r.rov+')':a?' ('+a+')':''}
 /* détail de l'addition, dans « Frais kilométriques et partage » : chaque étape du calcul avec ce qu'elle coûte ou rapporte */
 function drawCalc(r){const w=$('calc');if(!r.ok){w.innerHTML='';return}const u=UN(),L=[],km=x=>f(x,1)+' km',li=x=>f(x,2)+' '+u.q,eu=x=>f(x)+' €',sg=x=>(x<0?'− ':'+ ')+eu(Math.abs(x));
   const row=(a,e,b,c)=>L.push(`<div class="cr${c?' '+c:''}"><span>${a}${e?'<small>'+e+'</small>':''}</span><b>${b}</b></div>`);
@@ -1562,28 +1701,27 @@ function drawCalc(r){const w=$('calc');if(!r.ok){w.innerHTML='';return}const u=U
   if(Number.isFinite(r.frais)&&!(S.fm==='bar'&&S.veh&&S.veh.bus)){const pro=S.fm==='pro',ht=pro&&r.tv?' HT':'';
     if(pro){row('Facture',km(kmF(r))+' × '+t3(r.rate)+' €'+ht+'/km',eu(r.frais)+ht,'st');if(r.fft)row('Forfait',eu(pn(S.fft))+(r.reps>1?' × '+r.reps:''),'+ '+eu(r.fft));
       if(r.tv){row('TVA',f(r.tv,1)+' % de '+eu(r.ht),'+ '+eu(r.tva));row('Total TTC','',eu(r.ttc))}
-      row('Reste après carburant',eu(r.ht)+ht+' − '+eu(r.cost),sg(r.ht-r.cost),'bl')}
+      row(r.el?'Reste après électricité':'Reste après carburant',eu(r.ht)+ht+' − '+eu(r.cost),sg(r.ht-r.cost),'bl')}
     else{row(S.fm==='bar'?'Barème '+CVN[+S.cv||0]:'Ton tarif',km(r.total)+' × '+t3(r.rate)+' €/km',eu(r.frais),'st');
-      row('Reste après carburant',eu(r.frais)+' − '+eu(r.cost)+(S.fm==='bar'?' · le barème couvre aussi entretien, assurance et dépréciation':''),sg(r.frais-r.cost),'bl')}}
+      row(r.el?'Reste après électricité':'Reste après carburant',eu(r.frais)+' − '+eu(r.cost)+(S.fm==='bar'?' · le barème couvre aussi entretien, assurance et dépréciation':''),sg(r.frais-r.cost),'bl')}}
   w.innerHTML='<p class="calch">Détail du calcul <small>(valeurs arrondies)</small></p>'+L.join('')}
 $('stops').addEventListener('focusin',()=>{if(G)loadRep()});
 $('alts').addEventListener('click',ev=>{if(!R||!R.k0)return;const k=R.k0,b=ev.target.closest('[data-a]');
-  if(ev.target.closest('[data-rs]')){delete S.av[k+'|r'];update();return}
-  if(b&&(+b.dataset.a!==R.ai||R.rov!=null)){S.av={...(S.av||{}),[k]:R.alts.ids[+b.dataset.a]};delete S.av[k+'|r'];update()}});
+  if(b&&+b.dataset.a!==R.ai){S.av[k]=R.alts.ids[+b.dataset.a];update();frameRoute();$('alts').querySelector('.on')?.focus({preventScroll:true})}});
 /* détail du trajet : itinéraire choisi tronçon par tronçon (le retour à part) */
 $('legs').addEventListener('click',ev=>{const b=ev.target.closest('[data-unv]');if(b)unVia(b.dataset.unv,-1)});
-$('legs').addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k;S.av={...(S.av||{}),[k]:s.value};update();
+$('legs').addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k;S.av={...(S.av||{}),[k]:s.value};update();frameRoute();
   const n=[...document.querySelectorAll('#legs select[data-k]')].find(x=>x.dataset.k===k);if(n)n.focus({preventScroll:true})});
 /* remise à zéro : par bloc (bouton ↺ en tête du bloc) ou de tous les réglages (carte du résultat) ; le trajet est gardé, « Annuler » rétablit */
 function rzDef(k){return k==='iti'?{rt:false,dt:false,reps:'1',jpm:'20',av:{},cu:{}}:k==='veh'?{fuel:'sp',price:{sp:defP('sp'),go:defP('go'),el:defP('el')},conso:'7',consoEl:'16',maj:'0',ovr:'',relief:true,mass:'1400',occ:'1',load:'',veh:null,mauto:'',mpt:'',creal:0}:
   {fm:'bar',cv:S.veh&&S.veh.cv>0?String(Math.max(0,Math.min(4,S.veh.cv-3))):'2',kpa:'',tkm:'',fft:'',tva:'na',cli:'',pax:'1',fk:false}}
 function rzDiff(k,btn){const d=rzDef(k);return Object.keys(d).some(x=>{const a=S[x],b=d[x];if(x==='fk')return !btn&&!!a;
-  if(x==='price')return ['sp','go','el'].some(isMod);if(x==='av')return Object.values(S.av||{}).some(v=>v&&v!=='v0');if(x==='cu')return Object.keys(S.cu||{}).length>0;if(x==='veh')return !!S.veh;if(x==='relief')return S.relief===false;if(x==='mauto'||x==='mpt')return false;
+  if(x==='price')return ['sp','go','el'].some(k=>pn(S.price[k])!==pn(defP(k)));if(x==='av')return Object.values(S.av||{}).some(v=>v&&v!=='v0');if(x==='cu')return Object.keys(S.cu||{}).length>0;if(x==='veh')return !!S.veh;if(x==='relief')return S.relief===false;if(x==='mauto'||x==='mpt')return false;
   if(typeof b==='boolean')return !!a!==b;const nb=pn(b);if(b!==''&&Number.isFinite(nb))return pn(a)!==nb;return String(a??'').trim()!==b})}
 function rzUpd(){try{$('rzi').hidden=!rzDiff('iti',1);$('rzv').hidden=!rzDiff('veh',1);$('rzf').hidden=!rzDiff('frais',1)}catch(e){}}
 var UNDO=null,undoT=0;
 function toast(t,undo){const w=$('undo');$('undot').textContent=t;$('undob').hidden=!undo;w.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{w.hidden=true;UNDO=null},undo?9000:3000)}
-function syncAll(){$('rt').checked=!!S.rt;$('dt').checked=!!S.dt;$('jpmw').hidden=!S.dt;for(const k of ['reps','jpm','maj','ovr','mass','kpa','tkm','fft','cli','pax'])$(k).value=S[k]??'';
+function syncAll(){$('rt').checked=!!S.rt;$('dt').checked=!!S.dt;$('jpmw').hidden=!S.dt;for(const k of ['reps','jpm','maj','ovr','mass','occ','load','kpa','tkm','fft','cli','pax'])$(k).value=S[k]??'';
   $('relief').checked=S.relief!==false;$('veh').value=S.veh?S.veh.n:'';$('cv').value=S.cv;$('tva').value=S.tva||'na';syncFuel();syncFm();vInfo();drawStops();update();drawPx()}
 function doReset(ks,t){if(!ks.some(k=>rzDiff(k))){toast('Déjà aux réglages par défaut.');return}const snap={};
   for(const k of ks)for(const x of Object.keys(rzDef(k)))snap[x]=JSON.parse(JSON.stringify(S[x]??null));
@@ -1628,7 +1766,7 @@ function proText(r){const ht=r.tv?' HT':'',km=kmF(r),base=r.ov>0?r.ov:r.km,L=['F
   if(r.fft)L.push('Forfait de déplacement : '+(r.reps>1?r.reps+' × '+f(r.fft/r.reps)+' € = ':'')+f(r.fft)+' €'+ht);
   if(r.tv)L.push('Total HT : '+f(r.ht)+' €','TVA '+f(r.tv,1)+' % : '+f(r.tva)+' €','Total TTC : '+f(r.ttc)+' €');
   else L.push('Total : '+f(r.ht)+' € (TVA non applicable, art. 293 B du CGI)');
-  L.push('',r.ov>0?'Distance relevée au compteur.':'Distance calculée par la route (itinéraire le plus rapide, réseau OpenStreetMap) avec Gwada Km.');return L.join('\n')}
+  L.push('',r.ov>0?'Distance relevée au compteur.':'Distance calculée avec Gwada Km sur le réseau OpenStreetMap'+vl(r)+'.');return L.join('\n')}
 function proRow(r){const n=x=>f(x,2).replace(/ | /g,'');return [dDep(1),String(S.cli||'').trim(),trajC(r)+(r.reps>1?' × '+r.reps:''),f(kmF(r),1).replace(/ | /g,''),t3(r.rate),n(r.fft),n(r.ht),n(r.tva),n(r.ttc)].join('\t')}
 function needPro(){$('fold').open=true;if(S.fm!=='pro'){S.fm='pro';syncFm();update()}if(!(pn(S.tkm)>0)){$('tkm').scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});$('tkm').focus({preventScroll:true});$('fhint').textContent='Indique ton tarif au km (par exemple 0,60) pour obtenir le récap de facturation.';return true}return false}
 $('ext').addEventListener('click',ev=>{if(!ev.target.closest('#gotkm'))return;const d=$('tkm').closest('details');if(d)d.open=true;$('tkm').scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>$('tkm').focus({preventScroll:true}),reduce()?0:350)});
@@ -1637,7 +1775,7 @@ $('cpro').onclick=()=>{const r=R;if(!r||!r.ok||needPro())return;copyTxt(proText(
 $('ctsv').onclick=()=>{const r=R;if(!r||!r.ok||needPro())return;copyTxt(proRow(r),null,$('ctsv'))};
 
 drawStops();syncFm();applyP();
-fetch('prix.json',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(j=>{if(j&&/^\d{4}-\d{2}$/.test(j.mois)&&/^\d{4}-\d{2}-\d{2}$/.test(j.du)&&+j.sp>0&&+j.go>0){P={...P,mois:j.mois,du:j.du,sp:+j.sp,go:+j.go,source:String(j.source||'')};if(+j.hc>0&&+j.hp>0&&/^\d{4}-\d{2}-\d{2}$/.test(j.edu||'')){P.hc=+j.hc;P.hp=+j.hp;P.edu=j.edu;P.esrc=String(j.esrc||'')}applyP()}}).catch(()=>{});
+fetch('prix.json',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(j=>{if(j){mergePrices(j);applyP()}}).catch(()=>{});
 new ResizeObserver(()=>{const v=cur(),cx=v.x+v.w/2,cy=v.y+v.h/2,w=v.w;setVB({x:cx-w/2,y:cy-w*AR()/2,w})}).observe(fig);
 /* barre du prix : visible dès que le montant lui-même sort de l'écran (et plus seulement quand toute la carte résultat a disparu) */
 new IntersectionObserver(es=>{const e=es[0];resVis=e.isIntersecting&&e.intersectionRatio>=.6;sbarUpd()},{threshold:[0,.6,1]}).observe($('cost'));
@@ -1676,7 +1814,7 @@ function openTools(){tret=document.activeElement;$('tdr').hidden=false;document.
 function closeTools(){$('tdr').hidden=true;document.body.classList.remove('tdro');if(tret&&tret.focus)tret.focus()}
 $('tob').onclick=openTools;$('tcl').onclick=closeTools;$('tbk').onclick=closeTools;
 /* retours (bug, manque, idée) : par e-mail ; la messagerie de la personne s'ouvre avec le message prêt, rien n'est envoyé sans elle */
-const FBM='gwadakm@usako.net',FBV='2026-12-08 (v85)';let fbxEd=false;
+const FBM='gwadakm@usako.net',FBV='2026-12-12 (v86)';let fbxEd=false;
 function fbTech(){const mm=q=>matchMedia(q).matches,inC=(()=>{try{return window.top!==window}catch(e){return true}})();
   return ['Version du site : '+FBV,'Navigateur : '+navigator.userAgent,'Fenêtre : '+innerWidth+' × '+innerHeight+' px · écran '+screen.width+' × '+screen.height+' · densité '+devicePixelRatio,
     'Thème : '+(thCur()==='dark'?'sombre':'clair')+(document.documentElement.dataset.gk?' (choisi)':'')+' · tactile : '+(mm('(pointer:coarse)')?'oui':'non')+' · couleurs du terrain : '+(S.sol!==false?'oui':'non'),'Ouvert '+(inC?'dans une page intégrée (Claude)':'sur '+location.hostname)].join('\n')}
@@ -1697,11 +1835,11 @@ function drawTools(){if($('tdr').hidden)return;const r=R;
     return `<li><div class="tx"><b>${LXI[k]} ${LXN[k]}</b><small>non enregistré</small></div>${cand?`<button class="btn" type="button" data-lxa="${k}">Prendre ${k==='dom'?'le départ':'l\u2019arrivée'}</button>`:''}</li>`}).join('');
   /* favoris */
   $('favl').innerHTML=T.fav.length?T.fav.map((v,i)=>`<li><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.stops.map(s=>s.n).join(' → '))}${v.rt?' · aller-retour':''}</small></div><button class="btn pri" type="button" data-fl="${i}">Charger</button><button class="x" type="button" data-fd="${i}" aria-label="Supprimer ${esc(v.name)}">×</button></li>`).join(''):'<li class="mut" style="background:none;border:0;padding:0">Aucun favori pour l\'instant.</li>';
-  $('favs').disabled=!(r&&r.st.length>=2);if(!$('favn').value&&r&&r.st.length>=2)$('favn').placeholder=short(r.st[0].n+' → '+r.st[r.st.length-1].n);
+  $('favs').disabled=!(r&&r.ok);if(!$('favn').value&&r&&r.st.length>=2)$('favn').placeholder=short(r.st[0].n+' → '+r.st[r.st.length-1].n);
   /* carnet */
   const now=new Date(),ym=isoDay(now).slice(0,7),yy=ym.slice(0,4);let km=0,c=0,kmy=0,cy=0,nm=0;
   for(const e of T.log){if(e.d.slice(0,7)===ym){km+=e.km;c+=e.c;nm++}if(e.d.slice(0,4)===yy){kmy+=e.km;cy+=e.c}}
-  $('logs').innerHTML=T.log.length?`<div><b>${f(km,0)} km</b><span>ce mois-ci (${nm} trajet${nm>1?'s':''})</span></div><div><b>${f(c)} €</b><span>carburant ce mois-ci</span></div><div><b>${f(kmy,0)} km</b><span>en ${yy}</span></div>`:'';
+  $('logs').innerHTML=T.log.length?`<div><b>${f(km,0)} km</b><span>ce mois-ci (${nm} trajet${nm>1?'s':''})</span></div><div><b>${f(c)} €</b><span>énergie ce mois-ci</span></div><div><b>${f(kmy,0)} km</b><span>en ${yy}</span></div>`:'';
   $('logl').innerHTML=T.log.slice(0,40).map((e,i)=>`<li><div class="tx"><b>${esc(dFr(e.d))} · ${f(e.km,1)} km · ${f(e.c)} €</b><small>${esc(e.t)}${e.n?' · '+esc(e.n):''}${Number.isFinite(e.fr)?' · '+esc(e.fl)+' '+f(e.fr)+' €':''}</small></div><button class="x" type="button" data-ld="${i}" aria-label="Supprimer ce trajet">×</button></li>`).join('')+(T.log.length>40?`<li class="mut" style="background:none;border:0">… et ${T.log.length-40} trajets plus anciens (inclus dans la copie).</li>`:'');
   $('logb').hidden=!T.log.length;$('loga').disabled=!(r&&r.ok);
   /* comparaison */
@@ -1710,33 +1848,57 @@ function drawTools(){if($('tdr').hidden)return;const r=R;
     $('cmpb').innerHTML=`<table class="cmp"><thead><tr><th>Énergie</th><th>Conso /100 km</th><th class="n">Ce trajet</th>${S.dt?'<th class="n">Par mois</th>':''}</tr></thead><tbody>`+rows.map(x=>`<tr class="${x===best?'best':''}"><td><i class="dot ${x.k}"></i>${x.lab}<br><small class="mut">${esc(S.price[x.k]??'')} €/${x.u}</small></td><td><div class="unit"><input class="fld" data-ck="${x.k}" inputmode="decimal" autocomplete="off" value="${esc(x.v)}" aria-label="Conso ${x.lab}"></div></td><td class="n"><b>${x.rr&&x.rr.ok?f(x.rr.cost)+' €':'—'}</b></td>${S.dt?`<td class="n">${x.rr&&x.rr.ok?f(x.rr.cost*x.rr.jpm)+' €':'—'}</td>`:''}</tr>`).join('')+`</tbody></table><p class="hint">${esc(trajet(r))} · ${f(r.total,1)} km.</p>`}
   else $('cmpb').innerHTML='<p class="hint">Pose d\'abord un départ et une arrivée.</p>';
   /* covoiturage */
-  if(document.activeElement!==$('covp'))$('covp').value=S.pax&&+pn(S.pax)>1?S.pax:'2';
+  if(document.activeElement!==$('covp'))$('covp').value=R?.problem?.[0]==='pax'||pn(S.pax)>1?S.pax:'2';
   const p=Math.max(1,Math.round(pn($('covp').value))||1);
-  $('covm').textContent=r&&r.ok?covText(r,p):'Pose d\'abord un départ et une arrivée.';$('covc').disabled=!(r&&r.ok);$('covs').hidden=!(shareOK&&r&&r.ok)}
+  $('covm').textContent=r&&r.ok?covText(r,p):r?.problem?.[1]||'Pose d\'abord un départ et une arrivée.';$('covc').disabled=!(r&&r.ok);$('covs').hidden=!(shareOK&&r&&r.ok)}
 /* partage natif seulement si la page y a droit (claude.ai ne l'autorise pas dans ses pages intégrées) */
 const shareOK=(()=>{if(!navigator.share)return false;const p=document.permissionsPolicy||document.featurePolicy;if(p&&p.allowsFeature)return p.allowsFeature('web-share');try{return window.top===window.self}catch(e){return false}})();
 function costWith(k,v){const s0={fuel:S.fuel,conso:S.conso,consoEl:S.consoEl,creal:S.creal};S.creal=0;S.fuel=k;if(k==='el')S.consoEl=String(v);else S.conso=String(v);let rr=null;try{rr=compute()}catch(e){}S.fuel=s0.fuel;S.conso=s0.conso;S.consoEl=s0.consoEl;S.creal=s0.creal;return rr}
-function covText(r,p){return 'Covoiturage '+trajet(r)+' : '+f(r.total,1)+' km.\nCarburant : '+f(r.cost)+' € au total, soit '+f(r.cost/p)+' € par personne ('+p+' personne'+(p>1?'s':'')+').\nCalcul Gwada Km : '+PUB}
+function covText(r,p){return 'Covoiturage '+trajet(r)+' : '+f(r.total,1)+' km.\n'+(r.el?'Électricité':'Carburant')+' : '+f(r.cost)+' € au total, soit '+f(r.cost/p)+' € par personne ('+p+' personne'+(p>1?'s':'')+').\nCalcul Gwada Km : '+PUB}
 $('cmpb').addEventListener('input',ev=>{const i=ev.target.closest('[data-ck]');if(!i)return;T.cmp[i.dataset.ck]=i.value;tsave();clearTimeout(i._t);i._t=setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset?a.dataset.ck:null,pos=a&&a.selectionStart;drawTools();if(k){const n=$('cmpb').querySelector(`[data-ck="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}},500)});
-$('favs').onclick=()=>{const r=R;if(!r||r.st.length<2)return;const name=($('favn').value.trim()||$('favn').placeholder||'Trajet').slice(0,60);
-  T.fav=[{name,rt:!!S.rt,dt:!!S.dt,stops:r.st.map(s=>({n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:!!s.free}))},...T.fav.filter(v=>v.name!==name)].slice(0,20);tsave();$('favn').value='';flash($('favm'),'Enregistré.');drawTools()};
+$('favs').onclick=()=>{const r=R;if(!r||!r.ok)return;const name=($('favn').value.trim()||$('favn').placeholder||'Trajet').slice(0,60);
+  const routes=r.legs.filter(g=>g.key).map(g=>({key:g.key,id:g.oid,via:g.cu?S.cu[g.key].map(p=>({...p})):null,signature:g.oid==='v0'||g.cu?null:pathSignature(g)}));
+  T.fav=[{name,rt:!!S.rt,dt:!!S.dt,routes,stops:r.st.map(s=>({n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:!!s.free}))},...T.fav.filter(v=>v.name!==name)].slice(0,20);tsave();$('favn').value='';flash($('favm'),'Enregistré.');drawTools()};
 $('lxl').addEventListener('click',ev=>{const d=ev.target.closest('[data-lxd]'),a=ev.target.closest('[data-lxa]');
   if(d){delete LX[d.dataset.lxd];lxsave();drawStops();drawLx();drawTools()}
   if(a){const k=a.dataset.lxa,s=k==='dom'?S.stops[0]:S.stops[S.stops.length-1];if(s)lxSet(k,s)}});
 drawLx();
+// Les indices de variantes peuvent changer si le réseau évolue.
+function pathSignature(route){
+  return G.rv+'|'+Math.round(route.l)+'|'+route.pc.map(([e,a,b])=>e+(a>b?'-':'+')).join(',');
+}
+function restoreRoutes(fav){
+  S.av={};S.cu={};
+  if(!Array.isArray(fav.routes)||!G)return false;
+  const legs=compute().legs;let missing=false;
+  for(const saved of fav.routes){
+    const leg=legs.find(g=>g.key===saved.key);
+    if(!leg){missing=true;continue}
+    const {key,a,b,ret}=leg;
+    if(Array.isArray(saved.via)&&saved.via.length){
+      S.cu[key]=saved.via.map(({x,y})=>({x,y}));
+      if(cust(key,a,b))S.av[key]=ret?'cr':'c';
+      else{delete S.cu[key];missing=true}
+    }else if(saved.id!=='v0'){
+      const i=leg.O.findIndex(v=>pathSignature(v)===saved.signature);
+      if(i>=0)S.av[key]=leg.O.ids[i];else missing=true;
+    }
+  }
+  return missing;
+}
 $('favl').addEventListener('click',ev=>{const l=ev.target.closest('[data-fl]'),d=ev.target.closest('[data-fd]');
-  if(l){const v=T.fav[+l.dataset.fl];if(!v)return;closeAsk();S.stops=v.stops.map(s=>({...s}));S.rt=!!v.rt;$('rt').checked=S.rt;if(S.stops.length!==2)S.dt=false;else S.dt=!!v.dt;$('dt').checked=S.dt;$('jpmw').hidden=!S.dt;drawStops();update();closeTools();focusOn(S.stops.filter(Boolean))}
+  if(l){const v=T.fav[+l.dataset.fl];if(!v)return;closeAsk();S.stops=v.stops.map(s=>({...s}));S.rt=!!v.rt;$('rt').checked=S.rt;if(S.stops.length!==2)S.dt=false;else S.dt=!!v.dt;$('dt').checked=S.dt;$('jpmw').hidden=!S.dt;S.dtx=true;S.stops=S.stops.map(resolve);const missing=restoreRoutes(v);drawStops();update();closeTools();if(missing)toast('Une variante a changé. Vérifie le nouvel itinéraire.');focusOn(S.stops.filter(Boolean))}
   if(d){T.fav.splice(+d.dataset.fd,1);tsave();drawTools()}});
 $('loga').onclick=()=>{const r=R;if(!r||!r.ok)return;const fl=S.fm==='pro'?'facturé':S.fm==='lib'?'frais':'IK';
-  T.log.unshift({d:$('logd').value||isoDay(new Date()),t:trajet(r),km:Math.round(r.total*10)/10,c:Math.round(r.cost*100)/100,e:S.fuel,fr:S.fm==='pro'?Math.round(r.ht*100)/100:Number.isFinite(r.frais)?Math.round(r.frais*100)/100:null,fl,n:$('logn').value.trim().slice(0,80)});
+  T.log.unshift({d:$('logd').value||isoDay(new Date()),t:trajet(r),km:Math.round(r.total*10)/10,c:Math.round(r.cost*100)/100,e:S.fuel,fr:Number.isFinite(r.frais)?Math.round((S.fm==='pro'?r.ht:r.frais)*100)/100:null,fl,n:$('logn').value.trim().slice(0,80)});
   T.log.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);tsave();$('logn').value='';flash($('logm'),'Ajouté au carnet.');drawTools()};
 $('logl').addEventListener('click',ev=>{const d=ev.target.closest('[data-ld]');if(d){T.log.splice(+d.dataset.ld,1);tsave();drawTools()}});
-$('logx').onclick=()=>{const head='Date\tTrajet\tKm\tCarburant (€)\tFrais (€)\tType de frais\tNote';
+$('logx').onclick=()=>{const head='Date\tTrajet\tKm\tÉnergie (€)\tFrais (€)\tType de frais\tNote';
   copyTxt(head+'\n'+T.log.map(e=>[e.d.split('-').reverse().join('/'),e.t,nb(f(e.km,1)),nb(f(e.c)),Number.isFinite(e.fr)?nb(f(e.fr)):'',e.fl||'',e.n||''].join('\t')).join('\n'),null,$('logx'))};
 $('logk').onclick=()=>{const yy=String(new Date().getFullYear());const k=T.log.filter(e=>e.d.slice(0,4)===yy).reduce((s,e)=>s+e.km,0);S.kpa=String(Math.round(k));$('kpa').value=S.kpa;syncFm();update();flash($('logm2'),f(k,0)+' km reportés dans « Km pro sur l\'année » (frais kilométriques).')};
 $('logc').onclick=()=>{const b=$('logc');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer : tout supprimer';setTimeout(()=>{delete b.dataset.sure;b.textContent='Vider le carnet'},4000);return}
   delete b.dataset.sure;b.textContent='Vider le carnet';T.log=[];tsave();drawTools()};
-$('covp').addEventListener('input',()=>{S.pax=$('covp').value;$('pax').value=S.pax;update();if(R&&R.ok)$('covm').textContent=covText(R,Math.max(1,Math.round(pn(S.pax))||1))});
+$('covp').addEventListener('input',()=>{S.pax=$('covp').value;$('pax').value=S.pax;update();$('covm').textContent=R?.ok?covText(R,R.pax):R?.problem?.[1]||'Choisis un trajet.';$('covc').disabled=!R?.ok;$('covs').hidden=!shareOK||!R?.ok});
 $('covc').onclick=()=>{const r=R;if(!r||!r.ok)return;copyTxt(covText(r,Math.max(1,Math.round(pn($('covp').value))||1)),null,$('covc'))};
 $('covs').onclick=async()=>{const r=R;if(!r||!r.ok)return;try{await navigator.share({text:covText(r,Math.max(1,Math.round(pn($('covp').value))||1))})}catch(e){if(e&&e.name!=='AbortError')copyTxt(covText(r,Math.max(1,Math.round(pn($('covp').value))||1)),null,$('covs'))}};
 document.querySelectorAll('.tool').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)drawTools()}));
@@ -1756,7 +1918,7 @@ const LDM=Math.random()<.35?['Chargement des routes… nids-de-poule compris','O
   PL=d.places.map(p=>{const n=String(p[0]),c=String(p[8]||'');return {n,k:+p[1],ty:String(p[2]),x:+p[3],y:+p[4],e:+p[5],f:+p[6],d:+p[7],c}});
   await tick();rdInit();ixWarm();await paint();
   if(Math.max(W/vb.w,H/vb.h)>=8)loadRep();
-  mst.textContent='';update();
+  mst.textContent='';update();if(R?.legs.length)frameRoute();
 }catch(err){mst.textContent='Réseau routier indisponible ('+String(err.message||err)+'). Recharge la page.'}})();
 }
 </script>

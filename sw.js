@@ -1,21 +1,54 @@
-/* Gwada Km : cache du navigateur, pour rouvrir le site vite et hors ligne.
-   Rien n'est téléchargé d'avance : seul ce que la page a déjà chargé est gardé.
-   - fichiers de données (adresse terminée par ?v=…) et polices : pris dans le cache s'ils y sont, sinon sur le réseau ;
-   - page, prix du mois et le reste : réseau d'abord ; si le réseau met trop de temps ou manque, la copie gardée. */
-const C='gwada-km',KEEP=["routes.json?v=a8645db35a", "vehicules.json?v=783a410fb5", "sol.json?v=236aa16759", "sol2.json?v=3e0eff00e1", "reperes2.json?v=f584a5be77", "relief.webp?v=49f419aed2"];
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!==C)await caches.delete(k);
-  const c=await caches.open(C);
-  for(const r of await c.keys()){const u=new URL(r.url);if(u.search.startsWith('?v=')&&!KEEP.includes(u.pathname.split('/').pop()+u.search))await c.delete(r)}
-  await self.clients.claim()})()));
-const put=async(req,res)=>{if(res&&res.ok&&res.type==='basic'){const c=await caches.open(C);await c.put(req,res.clone())}return res};
-const cacheFirst=async req=>{const c=await caches.open(C),hit=await c.match(req);return hit||put(req,await fetch(req))};
-const netFirst=async(e,ms)=>{const req=e.request,c=await caches.open(C),hit=await c.match(req,{ignoreSearch:req.mode==='navigate'}),net=fetch(req).then(r=>put(req,r));
-  if(!hit)return net;
-  e.waitUntil(net.catch(()=>{}));
-  return Promise.race([net.then(r=>r.ok?r:hit,()=>hit),new Promise(r=>setTimeout(()=>r(hit),ms))])};
-self.addEventListener('fetch',e=>{const req=e.request,u=new URL(req.url);
-  if(req.method!=='GET'||u.origin!==self.location.origin)return;
-  if(u.search.startsWith('?v=')||u.pathname.includes('/fonts/'))e.respondWith(cacheFirst(req));
-  else e.respondWith(netFirst(e,req.mode==='navigate'?4000:6000))});
+/* Gwada Km. Le premier démarrage en ligne prépare le calcul hors connexion.
+   Les données lourdes du catalogue et du relief restent à la demande. */
+const C='gwada-km';
+const ROOT=new URL(self.registration.scope);
+const ROUTES='routes.json?v=a8645db35a';
+const OPTIONAL=['sol.json?v=236aa16759','sol2.json?v=3e0eff00e1','reperes2.json?v=f584a5be77',
+  'manifest.webmanifest','icone-192.png','icone-512.png','favicon.ico',
+  ...[400,500,600,700].map(n=>'fonts/barlow-latin-'+n+'-normal.woff2'),
+  ...[600,700].map(n=>'fonts/barlow-semi-condensed-latin-'+n+'-normal.woff2')];
+const PINNED=new Set([ROUTES,...OPTIONAL,'vehicules.json?v=783a410fb5','relief.webp?v=49f419aed2']
+  .map(path=>new URL(path,ROOT).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(C);
+  await cache.addAll(['./',ROUTES,'prix.json']);
+  await Promise.allSettled(OPTIONAL.map(path=>cache.add(path)));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(C);
+  for(const request of await cache.keys()){
+    const url=new URL(request.url);
+    if(url.href.startsWith(ROOT.href)&&url.search.startsWith('?v=')&&!PINNED.has(url.href))
+      await cache.delete(request);
+  }
+  await self.clients.claim();
+})()));
+
+async function remember(cache,key,response){
+  if(response.ok&&response.type==='basic'){
+    try{await cache.put(key,response.clone())}catch{} // Un cache plein ne doit pas bloquer la réponse.
+  }
+  return response;
+}
+async function respond(event){
+  const request=event.request,url=new URL(request.url);
+  const home=request.mode==='navigate'&&(url.pathname===ROOT.pathname||url.pathname===ROOT.pathname+'index.html');
+  const key=home?ROOT.href:request;
+  const cache=await caches.open(C).catch(()=>null);
+  if(!cache)return fetch(request);
+  const hit=await cache.match(key);
+  if(hit&&PINNED.has(url.href))return hit;
+  const network=fetch(request).then(response=>remember(cache,key,response));
+  if(!hit)return network;
+  event.waitUntil(network.catch(()=>{}));
+  return Promise.race([
+    network.then(response=>response.ok?response:hit,()=>hit),
+    new Promise(resolve=>setTimeout(()=>resolve(hit),home?4000:6000))
+  ]);
+}
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method==='GET'&&request.url.startsWith(ROOT.href))event.respondWith(respond(event));
+});

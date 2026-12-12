@@ -1,0 +1,172 @@
+// Exécuter avec Node.js et Playwright (voir le README).
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = {html:'text/html; charset=utf-8', js:'text/javascript', json:'application/json',
+  webmanifest:'application/manifest+json', woff2:'font/woff2', png:'image/png',
+  ico:'image/x-icon', webp:'image/webp'};
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  const file = url.pathname.substring(1) || 'index.html';
+  const type = mime[file.split('.').pop()];
+  const src = path.join(root, file);
+  if (!/^(fonts\/)?[\w-]+\.\w+$/.test(file) || !type || !fs.existsSync(src)) {
+    res.writeHead(404).end();
+    return;
+  }
+  let body = fs.readFileSync(src);
+  // Instrumenter uniquement le premier onglet du serveur de test.
+  if (file === 'index.html' && url.search === '?moteur') {
+    body = body.toString().replace('/* chargement du réseau (une fois',
+      'window.testKm={get S(){return S},get G(){return G},get PL(){return PL},get R(){return R},stopFromPlace,compute,update,drawStops};\n$&');
+  }
+  res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}).end(body);
+});
+
+async function engine(page, url) {
+  await page.goto(url + '?moteur');
+  await page.waitForFunction(() => window.testKm?.PL?.length && testKm.G);
+  return page.evaluate(() => {
+    const {S,G,PL,stopFromPlace,compute} = testKm;
+    const component = p => G.COMP[G.EA[p.e]];
+    const island = component(PL.find(p => p.n === 'Deshaies' && p.k === 0));
+    const places = PL.filter(p => p.k === 0 && component(p) === island).map(stopFromPlace);
+    let pairs = 0;
+    function check(stops) {
+      const title = stops.map(s => s.n).join(' → ');
+      function run(list,rt) {
+        S.stops = list;
+        S.rt = rt;
+        const r = compute();
+        if (!r.ok || r.ferry || r.loose) throw Error(title + ' : tracé invalide');
+        for (const g of r.legs) {
+          for (const [e,start,end] of g.pc) {
+            if (G.EO[e] && end < start) throw Error(title + ' : sens unique ' + e);
+          }
+        }
+        return r;
+      }
+      const back = stops.slice().reverse();
+      const a = run(stops,false), b = run(back,false);
+      for (const [r,out,ret] of [[run(stops,true),a,b],[run(back,true),b,a]]) {
+        function near(key,x,y) {
+          if (!(Math.abs(x-y) < 1e-6)) throw Error(title + ' ' + key + ' : ' + x + ' / ' + y);
+        }
+        for (const k of ['total','cost','dur','lit']) near(k,r[k],a[k]+b[k]);
+        for (const k of ['DP','DM']) {
+          near(k,r[k],out[k]);
+          near(k+'R',r[k+'R'],ret[k]);
+        }
+        near('étapes',r.legs.length,2*(stops.length-1));
+      }
+    }
+    for (let i=0; i<places.length; i++) {
+      for (const b of places.slice(i+1)) {
+        check([places[i],b]);
+        pairs++;
+      }
+    }
+    const route = ['Deshaies','Le Gosier','Le Moule'].map(n => places.find(p => p.n === n));
+    for (const fuel of ['sp','go','el']) {
+      S.fuel = fuel;
+      check(route);
+    }
+    // Une variante d'aller ne doit pas changer le retour. Les deux sens
+    // conservent leurs propres passages quand on inverse les lieux.
+    const {drawStops,update} = testKm;
+    S.fuel = 'sp';
+    S.stops = [route[0],places.find(p => p.n === 'Pointe-à-Pitre')];
+    S.rt = true;
+    drawStops();
+    update();
+    const [out,back] = testKm.R.legs;
+    if (!out.AL || out.AL.length < 2) throw Error('Aucune variante pour le test');
+    const changed = compute({[out.key]:out.O.ids[1]});
+    if (changed.legs[1].oid !== back.oid || changed.legs[1].l !== back.l)
+      throw Error('Changer l’aller modifie le retour');
+    const pts = [0.25,0.62].map(f => {
+      const [x,y] = out.pts[Math.floor(f*out.pts.length)];
+      return {x,y};
+    });
+    S.cu = {[out.key]:pts,[back.key]:pts.slice().reverse()};
+    S.av = {[out.key]:'c',[back.key]:'cr'};
+    update();
+    const before = testKm.R;
+    for (let i=0; i<2; i++) {
+      document.getElementById('swap').click();
+      const after = testKm.R;
+      if (!after.legs.every(g => g.cu && S.cu[g.key]?.length === 2) ||
+          Math.abs(after.total-before.total)>1e-6 || Math.abs(after.cost-before.cost)>1e-6)
+        throw Error('Perte de passages quand on inverse le trajet');
+    }
+    return {bourgs:places.length,pairs};
+  });
+}
+
+async function smoke(browser,url,errors) {
+  const context = await browser.newContext({locale:'fr-FR', viewport:{width:390,height:844},
+    isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const p = await context.newPage();
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(url);
+  await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await p.reload();
+  await p.waitForFunction(() => document.getElementById('rnote').textContent.includes('Choisis un départ'));
+  if (await p.isVisible('#onbok')) await p.click('#onbok');
+  const choose = async (i,name) => {
+    await p.fill('#st'+i,name);
+    await p.press('#st'+i,'Enter');
+  };
+  await choose(0,'Le Gosier');
+  await choose(1,'Le Moule');
+  const total = async () => [await p.textContent('#km'),await p.textContent('#cost')];
+  await p.check('#rt');
+  const round = await total();
+  assert.match(round[0],/^\d/);
+  assert.match(round[1],/€/);
+  await p.click('#swap');
+  assert.deepEqual(await total(),round);
+  await p.click('#fine>summary');
+  await p.fill('#ovr','20');
+  await choose(1,'Deshaies');
+  assert.equal(await p.inputValue('#ovr'),'');
+  await p.fill('#price','-2');
+  assert.equal(await p.textContent('#cost'),'—');
+  assert.equal(await p.isDisabled('#copy'),true);
+  await p.fill('#price','1,80');
+  await p.fill('#occ','4');
+  await p.fill('#load','140');
+  await p.click('#rzv');
+  assert.equal(await p.inputValue('#occ'),'1');
+  assert.equal(await p.inputValue('#load'),'');
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await context.close();
+  console.log('Mobile hors connexion, Le Gosier ↔ Le Moule',round);
+}
+
+(async () => {
+  let browser;
+  try {
+    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    const url = 'http://127.0.0.1:' + server.address().port + '/';
+    browser = await chromium.launch({executablePath:process.env.CHROME_PATH || undefined});
+    const p = await browser.newPage({serviceWorkers:'block'});
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    const result = await engine(p,url);
+    assert.ok(result.pairs >= 325);
+    console.log('Allers-retours validés',result);
+    await p.close();
+    await smoke(browser,url,errors);
+    assert.deepEqual(errors,[]);
+  } finally {
+    await browser?.close();
+    server.close();
+    server.closeAllConnections();
+  }
+})().catch(err => {console.error(err); process.exitCode = 1});

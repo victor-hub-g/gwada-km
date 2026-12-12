@@ -8,3 +8,17 @@ Site : https://victor-hub-g.github.io/gwada-km/
 - Les prix maximums des carburants sont mis à jour chaque mois dans `prix.json`.
 - Sources et licences des données : section « Méthode, limites et sources » du site.
 - Contact (bugs, suggestions) : gwadakm@usako.net
+
+## Tests de non-régression
+
+Depuis la racine du dépôt, avec Node.js 20 ou plus récent et Playwright installé localement :
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/regression.cjs
+```
+
+La variable `CHROME_PATH` permet d'utiliser un navigateur Chrome déjà installé à la place du Chromium de Playwright.
+
+Le test compare chaque aller-retour à deux trajets simples calculés séparément sur le réseau principal. Il contrôle les sens uniques, le coût, la distance, le dénivelé et la durée, puis teste le calcul hors ligne et plusieurs saisies sur écran mobile simulé. Il n'interroge pas le site public. Les tests ne sont pas nécessaires au fonctionnement du site.
