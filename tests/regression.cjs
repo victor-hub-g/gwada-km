@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
   // Instrumenter uniquement le premier onglet du serveur de test.
   if (file === 'index.html' && url.search === '?moteur') {
     body = body.toString().replace('/* chargement du réseau (une fois',
-      'window.testKm={get S(){return S},get G(){return G},get PL(){return PL},get R(){return R},stopFromPlace,compute,update,drawStops};\n$&');
+      'window.testKm={get S(){return S},get G(){return G},get PL(){return PL},get R(){return R},stopFromPlace,compute,update,drawStops,proText,proRow,kmF};\n$&');
   }
   res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}).end(body);
 });
@@ -32,6 +32,9 @@ async function engine(page, url) {
   await page.waitForFunction(() => window.testKm?.PL?.length && testKm.G);
   return page.evaluate(() => {
     const {S,G,PL,stopFromPlace,compute} = testKm;
+    const {proText,proRow,kmF} = testKm;
+    S.fm = 'pro';
+    S.tkm = '0,60';
     const component = p => G.COMP[G.EA[p.e]];
     const island = component(PL.find(p => p.n === 'Deshaies' && p.k === 0));
     const places = PL.filter(p => p.k === 0 && component(p) === island).map(stopFromPlace);
@@ -61,6 +64,12 @@ async function engine(page, url) {
           near(k,r[k],out[k]);
           near(k+'R',r[k+'R'],ret[k]);
         }
+        const billed = Math.round(r.total*10)/10;
+        near('distance facturée',kmF(r),billed);
+        near('tarif appliqué',r.frais,Math.round(billed*60)/100);
+        const value = billed.toFixed(1).replace('.',',');
+        if (proRow(r).split('\t')[3] !== value || !proText(r).includes('Distance totale : '+value+' km'))
+          throw Error('Distance différente sur le récapitulatif et la ligne de tableur');
         near('étapes',r.legs.length,2*(stops.length-1));
       }
     }
@@ -103,6 +112,19 @@ async function engine(page, url) {
           Math.abs(after.total-before.total)>1e-6 || Math.abs(after.cost-before.cost)>1e-6)
         throw Error('Perte de passages quand on inverse le trajet');
     }
+    S.stops = [route[0],places.find(p => p.n === 'Basse-Terre')];
+    S.rt = false;
+    S.reps = '1';
+    const normal = compute();
+    S.ovr = '1';
+    if (Math.abs(compute().cost - normal.cost/normal.km)>1e-6)
+      throw Error('Le relief doit être proportionnel au kilométrage du compteur');
+    S.rt = true;
+    S.ovrR = '2,5';
+    S.reps = '3';
+    if (compute().total !== 10.5) throw Error('Distance de retour saisie ignorée');
+    S.ovrR = '';
+    if (compute().total !== 6) throw Error('Retour par défaut incorrect');
     return {bourgs:places.length,pairs};
   });
 }
@@ -133,7 +155,13 @@ async function smoke(browser,url,errors) {
   assert.deepEqual(await total(),round);
   await p.click('#fine>summary');
   await p.fill('#ovr','20');
+  await p.fill('#ovrR','25,5');
+  assert.equal(await p.textContent('#km'),'45,5');
+  await p.click('#swap');
+  assert.equal(await p.inputValue('#ovr'),'25,5');
+  assert.equal(await p.inputValue('#ovrR'),'20');
   await choose(1,'Deshaies');
+  assert.equal(await p.inputValue('#ovrR'),'');
   assert.equal(await p.inputValue('#ovr'),'');
   await p.fill('#price','-2');
   assert.equal(await p.textContent('#cost'),'—');
@@ -145,6 +173,16 @@ async function smoke(browser,url,errors) {
   assert.equal(await p.inputValue('#occ'),'1');
   assert.equal(await p.inputValue('#load'),'');
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await p.click('#clr');
+  await choose(0,'Pointe-à-Pitre');
+  await choose(1,'Grand-Bourg');
+  assert.equal(await p.textContent('#cost'),'—');
+  assert.equal(await p.isDisabled('#copy'),true);
+  assert.match(await p.textContent('#basis'),/Traversée/);
+  await p.click('#add');
+  await choose(1,'Le Gosier');
+  assert.match(await p.textContent('#cost'),/€/);
+  assert.match(await p.textContent('#rk'),/portions routières/);
   await context.close();
   console.log('Mobile hors connexion, Le Gosier ↔ Le Moule',round);
 }
