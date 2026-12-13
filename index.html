@@ -342,6 +342,7 @@ select.fld{appearance:auto}
     <div class="bh"><h2>Véhicule</h2><button class="rz" type="button" id="rzv" aria-label="Réinitialiser le véhicule, le prix et la consommation" title="Réinitialiser : véhicule, énergie, prix, consommation et réglages fins" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4.5 3.8v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="vsel"><label class="lab" for="veh">Ton véhicule <span class="mut">(facultatif)</span></label>
       <div class="cb"><input class="fld" id="veh" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vlb" autocomplete="off" placeholder="Marque ou modèle : clio 2010, 208 2019…"><ul class="lbx" id="vlb" role="listbox" hidden></ul></div>
+      <button class="lnk vnk" type="button" id="vnk">Je ne connais pas ma voiture</button>
       <div class="vib"><p class="hint" id="vinfo"></p><button class="lnk" type="button" id="vmore" aria-controls="vinfo" hidden>Détails</button></div><div class="chips" id="vrec" hidden></div></div>
     <div class="seg" role="radiogroup" aria-label="Carburant">
       <label><input type="radio" name="fuel" value="sp"><span>Sans-plomb</span></label>
@@ -508,7 +509,7 @@ select.fld{appearance:auto}
     <p>Fond de carte : forêts, cultures, mangroves, zones habitées, plages et cours d'eau d'OpenStreetMap (extrait du 6 décembre 2026). Là où OpenStreetMap ne dit rien (environ 29 % des terres), la carte satellite ESA WorldCover 2021 (pixel de 10 m, issue des images Copernicus Sentinel-1 et 2) comble le vide, lissée sur une centaine de mètres. Là où les deux sources disent quelque chose, elles ne se contredisent franchement que sur 2 % de la surface ; le reste concorde ou tient à des façons de classer différentes (une bananeraie est « culture » pour l'une, « arbres » pour l'autre). C'est un fond pour se repérer, pas un relevé officiel.</p>
     <p>Véhicules : base ADEME Car Labelling (modèles neufs vendus en France, mise à jour du 15 novembre 2026, homologation WLTP) et éditions annuelles 2001 à 2015, plus le guide officiel ADEME 2018 (liste complète des voitures neuves au 31 mars 2018) et l'édition 2021 (modèles au catalogue ces années-là ; l'édition 2021 récupérée est incomplète). Pour 2016, 2017 et 2019 à 2025, années sans fichier ADEME (ou avec un fichier incomplet, en 2021), les valeurs viennent de l'agence d'homologation britannique (VCA, Vehicle Certification Agency) : même homologation européenne, mais seulement les modèles vendus au Royaume-Uni, et pas tous les constructeurs chaque année (par exemple ni Volkswagen, ni Audi, ni Skoda de 2019 à 2024). Pour les marques absentes, d'abord les guides officiels allemands de la DAT (éditions 2020 à 2022 : tous les modèles proposés en Allemagne, ancien cycle NEDC, avec la masse ; leur CO2 tombe à moins de 5 % de celui des fichiers britanniques 2019 pour 72 % des moteurs), puis, en dernier recours, l'historique espagnol de l'IDAE : il ne donne que la conso mixte WLTP, convertie, donc moins précise (à moins de 5 % de l'ADEME 2021 pour 63 % des moteurs, contre 78 % pour la VCA) et signalée comme telle. Chaque ligne de ces fichiers est contrôlée : les phases, la valeur mixte et le CO2 doivent concorder. Une colonne remplie en miles par gallon est convertie, deux colonnes interverties sont remises en ordre quand un seul ordre est possible ; les autres lignes incohérentes (fautes de saisie) sont écartées plutôt que devinées. Sinon, le site propose le catalogue le plus proche. Quand l'ADEME a le modèle pour une année, c'est elle qui sert. Contrôle là où les deux sources existent, mêmes moteurs : en 2015 et 2018, même consommation en médiane et 84 % des moteurs à moins de 5 % d'écart ; en 2021 et 2026, 78 à 81 %. Quand le catalogue d'un modèle ne change pas d'une année à l'autre, les années sont regroupées. La masse à vide vient du fichier ADEME quand il la donne (2012 à 2015, 2021, 2026) ; sinon, c'est celle du même modèle et du même moteur dans le catalogue le plus proche (6 ans d'écart au plus) : contrôlée sur 2021, elle tombe à 3 % près en médiane. Jusqu'en 2018, les valeurs suivent l'ancien cycle d'homologation NEDC, plus optimiste ; à partir de 2019, le cycle WLTP. Tape le modèle et l'année de ta voiture : le catalogue le plus proche sort en premier. La génération (« clio 3 », « golf 7 ») est reconnue quand le fichier ADEME l'indique, et pour quelques modèles courants (Clio, Twingo, 208, 308, C3, Sandero, Yaris, Golf, Polo) d'après leurs années de commercialisation ; les restylages (phases) ne sont pas distingués. Pour les thermiques et hybrides, la conso retenue est la moyenne des phases basse, moyenne et haute vitesse en WLTP, et la moyenne urbain / extra-urbain en NEDC : sans autoroute, plus proche des routes de Guadeloupe. Deux-roues : pas de base par modèle, mais des repères par catégorie (125 cm³, maxiscooter, moto moyenne, plus de 900 cm³), mesurés en usage réel par l'ADEME sur onze scooters et motos (note de 2023) ; les 50 cm³ n'y figurent pas, entre ta propre consommation. Tes réglages et ta voiture restent dans ton navigateur : rien n'est envoyé ni partagé.</p>
     <p>Frais kilométriques : barème fiscal 2026 (identique à 2025), utilisé pour les frais réels et les indemnités kilométriques. Il couvre carburant, entretien, pneus, assurance et dépréciation du véhicule, pas les péages ni le stationnement. Le taux au km dépend du kilométrage professionnel annuel : sans indication, la tranche jusqu'à 5 000 km est appliquée. Information indicative, pas un conseil fiscal.</p>
-    <p class="sm mut">Sources : <a id="psrc" href="https://prix-carburant.eu/article/prix-carburants-outre-mer-1er-decembre-2026">plafonds au 1er décembre 2026</a> · <a href="https://www.service-public.gouv.fr/particuliers/actualites/A14686">barème kilométrique 2026, service-public.fr</a> · altitudes : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI">IGN RGE ALTI®</a> et <a href="https://geoservices.ign.fr/bdalti">BD ALTI®</a> (Licence Ouverte) · fond de carte : © contributeurs OpenStreetMap (ODbL) et © ESA WorldCover project, contient des données Copernicus Sentinel (2021) modifiées, traitées par le consortium ESA WorldCover (<a href="https://esa-worldcover.org/">CC BY 4.0</a>) · véhicules : <a href="https://data.ademe.fr/datasets/ademe-car-labelling">ADEME Car Labelling</a> et <a href="https://www.data.gouv.fr/datasets/emissions-de-co2-et-de-polluants-des-vehicules-commercialises-en-france">éditions archivées</a> (data.gouv.fr, copies Internet Archive) (Licence Ouverte) · <a id="esrc" href="https://www.edf.gp/sites/sei_gp/files/2026-08/Tarif_Bleu_residentiel_TTC_Guadeloupe_01082026.pdf">tarif EDF Guadeloupe au 1er août 2026</a> · <a href="https://www.guadeloupe.gouv.fr">préfecture de Guadeloupe</a> · réseau et lieux : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), extrait <a href="https://download.geofabrik.de/europe/france/guadeloupe.html">Geofabrik</a> · contours communaux : <a href="https://github.com/gregoiredavid/france-geojson">france-geojson</a>.</p>
+    <p class="sm mut">Sources : <a id="psrc" href="https://prix-carburant.eu/article/prix-carburants-outre-mer-1er-decembre-2026">plafonds au 1er décembre 2026</a> · <a href="https://www.service-public.gouv.fr/particuliers/actualites/A14686">barème kilométrique 2026, service-public.fr</a> · altitudes : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI">IGN RGE ALTI®</a> et <a href="https://geoservices.ign.fr/bdalti">BD ALTI®</a> (Licence Ouverte) · fond de carte : © contributeurs OpenStreetMap (ODbL) et © ESA WorldCover project, contient des données Copernicus Sentinel (2021) modifiées, traitées par le consortium ESA WorldCover (<a href="https://esa-worldcover.org/">CC BY 4.0</a>) · véhicules : <a href="https://data.ademe.fr/datasets/ademe-car-labelling">ADEME Car Labelling</a> et <a href="https://www.data.gouv.fr/datasets/emissions-de-co2-et-de-polluants-des-vehicules-commercialises-en-france">éditions archivées</a> (data.gouv.fr, copies Internet Archive) (Licence Ouverte) · voiture « plutôt vieille » ou « plutôt récente » : <a href="https://carlabelling.ademe.fr/chiffrescles/r/evolutionConsoMoyenne">ADEME, consommation moyenne des voitures vendues en France</a> et <a href="https://climate.ec.europa.eu/document/download/b644dafe-1385-4b56-98d9-21e7e9f3601b_en?filename=report.pdf">Commission européenne, conso réelle des voitures de 2021</a> · <a id="esrc" href="https://www.edf.gp/sites/sei_gp/files/2026-08/Tarif_Bleu_residentiel_TTC_Guadeloupe_01082026.pdf">tarif EDF Guadeloupe au 1er août 2026</a> · <a href="https://www.guadeloupe.gouv.fr">préfecture de Guadeloupe</a> · réseau et lieux : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), extrait <a href="https://download.geofabrik.de/europe/france/guadeloupe.html">Geofabrik</a> · contours communaux : <a href="https://github.com/gregoiredavid/france-geojson">france-geojson</a>.</p>
   </div></details>
   <p class="fbl"><button class="lnk" type="button" id="fbo">💬 Une idée, un bug, quelque chose qui manque ? Écris-nous</button></p>
 </section>
@@ -1148,8 +1149,25 @@ $('swap').onclick=()=>{
   if(S.rt&&R)for(const leg of R.legs){
     if(leg.ferry)continue;
     const dest=leg.ret?edgeKey(leg.a,leg.b):edgeKey(leg.b,leg.a)+'|r';
-    if(S.cu[leg.key])cu[dest]=S.cu[leg.key];
-    if(leg.oid!=='v0')av[dest]=leg.cu?(leg.ret?'c':'cr'):leg.oid;
+    if(leg.ret){
+      if(leg.auto||leg.oid==='m'){
+        // Le retour suivait l'aller : il devient l'aller, sur la même route.
+        const fw=leg.fw,kept=/^f\d+$/.test(String(S.av[fw.key]||''));
+        if(fw.cu){cu[dest]=S.cu[fw.key].slice().reverse();av[dest]='c'}
+        else if(kept){if(S.av[fw.key]!=='f0')av[dest]='v'+S.av[fw.key].slice(1)}
+        else if(/^v\d+$/.test(fw.oid))av[dest]='f'+fw.oid.slice(1);
+      }else{
+        if(S.cu[leg.key])cu[dest]=S.cu[leg.key];
+        if(leg.oid!=='v0')av[dest]=leg.cu?'c':leg.oid;
+      }
+    }else{
+      // L'aller devient le retour : choisi à part seulement si le retour l'était.
+      const back=R.legs.find(g=>g.fw===leg);
+      if(back&&!back.ferry&&!back.auto&&back.oid!=='m'&&(leg.cu||/^v\d+$/.test(leg.oid))){
+        if(S.cu[leg.key])cu[dest]=S.cu[leg.key];
+        av[dest]=leg.cu?'cr':leg.oid;
+      }
+    }
   }
   if(S.rt&&R?.ok&&R.ov>0){
     if(pn(S.ovrR)>0)[S.ovr,S.ovrR]=[S.ovrR,S.ovr];
@@ -1286,7 +1304,7 @@ const loadVeh=()=>vload||(vload=fetch('vehicules.json?v=783a410fb5').then(x=>x.o
   VG=d&&d.gen&&typeof d.gen==='object'?d.gen:{};
   VM=d&&Array.isArray(d.m)?d.m.map(([mq,mo,y0,y1,vs,g,sr])=>{const b=String(mq)+' '+String(mo),gg=String(g||''),n=b+(gg?' '+gg:'');return {n,b,mq:String(mq),mo:String(mo),k:vtok(b).join(' '),y:+y1,y0:+y0||+y1,sr:String(sr||''),g:gg?rom(gg.toLowerCase()):'',nt:(t=>t.concat(t.slice(1).map((x,i)=>t[i]+x)))(vtok(n).map(rom)),vs:(vs||[]).map(a=>({e:String(a[0]),c:+a[1],cv:+a[2],m:+a[3],b:String(a[4]||''),ch:+a[5]||0,cy:String(a[6]||'wltp')}))}}):[];
   VM=VM.concat(vUT());
-  if(document.activeElement===$('veh'))vOpen()}).catch(()=>{VM=vUT()}));
+  if(document.activeElement===$('veh')&&!(vst&&vst.l==='nk'))vOpen()}).catch(()=>{VM=vUT()}));
 const yrs=M=>M.y>=2026?'catalogue actuel (2026)':M.y0<M.y?'catalogues '+M.y0+' à '+M.y:'catalogue '+M.y;
 const gEnd=r=>+r[2]||9999,gTxt=(M,r)=>M.mo+' '+r[0]+' : '+(+r[2]?r[1]+'–'+r[2]:'depuis '+r[1]);
 /* série v81 : silhouettes de véhicules actuels, pleines et unies, vitres et passages de roue évidés (masques), grille 24×16 */
@@ -1351,6 +1369,19 @@ let vBR=null,vK=[];
 const vBrands=()=>vBR||(vBR=[...VM.reduce((c,M)=>c.set(M.mq,(c.get(M.mq)||new Set()).add(M.b)),new Map())].map(([b,s])=>[b,s.size]).sort((a,b)=>a[0].localeCompare(b[0],'fr')));
 const vOfBrand=br=>vGroups(VM.filter(M=>M.mq===br).sort((a,b)=>b.y-a.y).map(M=>({M,vs:M.vs}))).sort((a,b)=>a.mo.localeCompare(b.mo,'fr'));
 /* « je ne connais pas le moteur » : moyenne des motorisations de la même énergie pour ce modèle et cette période */
+/* « Je ne connais pas ma voiture » : la voiture moyenne selon son âge, sans modèle ni moteur.
+   Avant 2019 : consommation moyenne des voitures neuves vendues en France, pondérée par les immatriculations, sur le cycle d'homologation
+   (ADEME Car Labelling, chiffres clés « Évolution de la consommation moyenne », lu le 12/12/2026). Moyenne des années 2001 à 2008 :
+   essence 6,64 L, diesel 5,61 L ; 2009 à 2018 : essence 5,29 L, diesel 4,53 L. L'écart avec l'usage réel est celui de mjY, année par année
+   (+10 % puis +32 % en moyenne). Après 2019 : voitures neuves de 2021 dans l'Union européenne, homologation WLTP et conso mesurée par les
+   compteurs embarqués de 617 194 voitures (Commission européenne, COM(2024) 122, tableau 3 : essence 6,38 et 7,89 L, diesel 5,82 et 6,88 L). */
+const VNKA=[['Plutôt vieille','avant 2009',2001,2008,'nedc'],['Entre les deux','2009 à 2018',2009,2018,'nedc'],['Plutôt récente','2019 ou après',2019,2026,'wltp']];
+const VNK=[[0,'sp',6.6,10],[0,'go',5.6,10],[1,'sp',5.3,32],[1,'go',4.5,32],[2,'sp',6.4,23],[2,'go',5.8,18]].map(([a,e,c,mj])=>{
+  const [age,per,y0,yr,cy]=VNKA[a],en=e==='go'?'diesel':'essence',real=f(c*(1+mj/100),1)+' L/100 km';
+  const rp='Repère sans modèle précis. '+(a===2?'Moyenne des voitures '+en+' neuves de 2021 dans l’Union européenne : '+f(c,1)+' L/100 km à l’homologation WLTP, environ '+real+' mesurés en usage réel par les compteurs embarqués (Commission européenne, 2024). C’est une moyenne européenne, pas française.'
+    :'Moyenne des voitures '+en+' vendues neuves en France de '+y0+' à '+yr+' : '+f(c,1)+' L/100 km à l’homologation (ADEME, pondérée par les ventes). Majoration de +'+mj+' % appliquée, l’écart moyen constaté en usage réel pour ces années : environ '+real+'.')
+    +' Une petite voiture consomme moins, un gros modèle plus : si tu connais ton modèle ou ta conso réelle, indique-les. Pour les indemnités, indique ta puissance fiscale (case P.6 de la carte grise).';
+  return {n:'Voiture '+age.toLowerCase()+' ('+per+') · '+en,age,per,real,e,c,cv:0,m:0,b:'repère',cy,est:null,u:'',src:'',mj,y0,yr,rp}});
 function vEst(vs){const G=new Map();for(const v of vs){if(v.e==='hr'||!(v.c>0))continue;const k=v.e+(/hybride/.test(v.b)?'h':'');if(!G.has(k))G.set(k,[]);G.get(k).push(v)}
   return [...G].filter(([,a])=>a.length>1).map(([k,a])=>{const av=x=>{const p=a.map(v=>+v[x]||0).filter(z=>z>0);return p.length?p.reduce((s,z)=>s+z,0)/p.length:0},cs=a.map(v=>v.c);
     return {e:a[0].e,c:Math.round(av('c')*10)/10,cv:Math.round(av('cv')),m:Math.round(av('m')),b:(k.endsWith('h')?'hybride, ':'')+'moteur non précisé',ch:0,cy:a.some(v=>v.cy==='nedc')?'nedc':'wltp',est:[a.length,Math.min(...cs),Math.max(...cs)]}})}
@@ -1362,27 +1393,29 @@ function vRender(){const lb=$('vlb'),inp=$('veh');let h='';vK=[];
   const o=(k,html,cls)=>{const j=vK.length;vK.push(k);return `<li role="option" id="vo${j}" data-k="${k}" class="${cls||''}${vact===j?' act':''}" aria-selected="${vact===j}">${html}</li>`};
   const tip=t=>t?`<li class="mut tip" aria-disabled="true">${esc(t)}</li>`:'';
   const back=vst&&vst.prev!==undefined?o('back','‹ Retour','bk'):'';
-  if(!VM)h=inp.value.trim()||vst?'<li class="mut" aria-disabled="true">Chargement de la base…</li>':'';
-  else if(vst&&vst.l==='br')h=tip('Choisis la marque, ou tape directement le modèle et l’année (ex. « clio 2010 »).')+vBrands().map((b,i)=>o('b'+i,`<b>${esc(b[0])}</b><small>${b[1]} modèle${b[1]>1?'s':''}</small>`)).join('');
+  const nk=o=>o('k0','<b>Je ne connais pas ma voiture</b><small>voiture moyenne selon son âge : plutôt vieille, plutôt récente…</small>','est');
+  if(vst&&vst.l==='nk')h=back+tip('Voiture moyenne de son époque. Choisis l’âge et le carburant ; tu pourras ajuster la conso ensuite.')+VNK.map((v,i)=>o('q'+i,`<i class="dot ${v.e}"></i>${esc(v.age)} · ${v.e==='go'?'diesel':'essence'}<small>${esc(v.per)} · environ ${esc(v.real)} en usage réel</small>`)).join('');
+  else if(!VM)h=inp.value.trim()||vst?'<li class="mut" aria-disabled="true">Chargement de la base…</li>':'';
+  else if(vst&&vst.l==='br')h=tip('Choisis la marque, ou tape directement le modèle et l’année (ex. « clio 2010 »).')+nk(o)+vBrands().map((b,i)=>o('b'+i,`<b>${esc(b[0])}</b><small>${b[1]} modèle${b[1]>1?'s':''}</small>`)).join('');
   else if(vst&&vst.l==='mo')h=back+tip(vst.br)+vst.gs.map((g,i)=>o('g'+i,vGLi(g,true))).join('');
   else if(vst&&vst.l==='pe')h=back+tip(vst.g.b+(vq.yr&&vst.srch?' · voiture de '+vq.yr+' : la période la plus proche est en premier.':' · choisis la période la plus proche de l’année de ta voiture.'))+(vst.g.its.filter(r=>!r.M.u).length>1?o('a0','<b>Je ne connais pas l’année</b><small>estimation : moyenne de tous les catalogues de ce modèle</small>','est'):'')+vst.g.its.map((r,i)=>o('p'+i,vPLi(r))).join('');
   else if(vst&&vst.l==='en'){vst.ests=vEst(vst.it.vs);h=back+tip(vst.it.M.n+' · '+(vst.avg?'année inconnue : moyenne de tous les catalogues':pTxt(vst.it.M).toLowerCase()))+vst.ests.map((v,i)=>o('x'+i,`<i class="dot ${v.e}"></i>${esc(enLab(v))} · je ne connais pas le moteur<small>estimation : moyenne de ${v.est[0]} motorisations, de ${esc(f(v.est[1],1)+' à '+f(v.est[2],1))} ${v.e==='el'?'kWh':'L'}/100 km</small>`,'est')).join('')+(vst.avg?'':vst.it.vs.map((v,i)=>o('v'+i,vEnLi(v))).join(''))}
   else if(vgs.length){const t=[...(vq.al||[]),vq.ig&&vq.ig.length?'« '+vq.ig.join(' ')+' » '+(vq.ig.length>1?'ignorés':'ignoré')+' : absent des noms de modèles.':'',vq.gr?gTxt(vq.gM,vq.gr)+'.':''].filter(Boolean).join(' ');
     h=tip(t)+vgs.map((g,i)=>o('g'+i,vGLi(g))).join('')}
-  else if(inp.value.trim())h='<li class="mut" aria-disabled="true">'+(PK.test(norm(inp.value))?'Ce pick-up n\'est pas encore dans la liste (Hilux, Ranger, D-Max et L200 y sont) : règle ta conso avec le curseur plus bas.':'Modèle introuvable : tape le modèle puis l\'année (ex. « clio 2010 »), ou saisis ta conso plus bas.')+'</li>';
+  else if(inp.value.trim())h='<li class="mut" aria-disabled="true">'+(PK.test(norm(inp.value))?'Ce pick-up n\'est pas encore dans la liste (Hilux, Ranger, D-Max et L200 y sont) : règle ta conso avec le curseur plus bas.':'Modèle introuvable : tape le modèle puis l\'année (ex. « clio 2010 »), ou saisis ta conso plus bas.')+'</li>'+nk(o);
   lb.innerHTML=h;lb.hidden=!h;const a=h&&lb.querySelector('li.act');if(a){if(a.offsetTop<lb.scrollTop)lb.scrollTop=a.offsetTop;else if(a.offsetTop+a.offsetHeight>lb.scrollTop+lb.clientHeight)lb.scrollTop=a.offsetTop+a.offsetHeight-lb.clientHeight}
   inp.setAttribute('aria-expanded',String(!lb.hidden));inp.setAttribute('aria-activedescendant',vact>=0&&h?'vo'+vact:'')}
 function vOpen(){vst=null;if(!VM){loadVeh();vgs=[];vRender();return}const q=$('veh').value.trim();
   if(!q){vst={l:'br'};vact=-1;vRender();return}
   vres=vSearch(q);vgs=vGroups(vq.all||vres).slice(0,10);vact=vgs.length?0:-1;vRender()}
-function vInfo(){const v=S.veh;$('vinfo').textContent=!v?'':v.u?vUInfo(v):v.est?'Estimation : moyenne des '+v.est[0]+' motorisations '+enLab(v).toLowerCase()+' de ce modèle, de '+f(v.est[1],1)+' à '+f(v.est[2],1)+(v.e==='el'?' kWh':' L')+'/100 km. Retenu : '+vcons(v)+(v.cy==='nedc'?' (ancien cycle NEDC, optimiste'+(v.mj?')':' : ajoute une majoration)')+'.':'.')+mjT(v)+(v.cv>0?' Puissance fiscale estimée : '+v.cv+' CV, à vérifier case P.6 de ta carte grise.':' Pour les indemnités, indique ta puissance fiscale (case P.6 de la carte grise).')+' Si tu connais ta conso réelle, saisis-la ci-dessous.':v.e==='hr'?'Hybride rechargeable : la conso dépend de la recharge, saisis ta conso réelle ci-dessous.':v.cy==='nedc'?'Conso retenue : '+vcons(v)+' (ancien cycle d\'homologation NEDC, nettement optimiste)'+(v.mj?'.'+mjT(v):' : ajoute une majoration.'):v.e==='el'?'Conso homologuée WLTP (recharge comprise) : '+vcons(v)+(v.cv>0?', '+v.cv+' CV':'')+(v.m>0?', '+f(v.m,0)+' kg':'')+'.':'Conso retenue : '+vcons(v)+(v.sr==='e'?', estimée depuis la seule conso mixte WLTP du fichier espagnol (IDAE) : moins précise, souvent à 5 à 10 % près.':', moyenne des phases urbaine, route et voie rapide de l\'homologation WLTP.')+(v.mj?mjT(v):' En réel, compte souvent un peu plus : ajuste avec la majoration.');
+function vInfo(){const v=S.veh;$('vnk').hidden=!!v;$('vinfo').textContent=!v?'':v.rp?v.rp:v.u?vUInfo(v):v.est?'Estimation : moyenne des '+v.est[0]+' motorisations '+enLab(v).toLowerCase()+' de ce modèle, de '+f(v.est[1],1)+' à '+f(v.est[2],1)+(v.e==='el'?' kWh':' L')+'/100 km. Retenu : '+vcons(v)+(v.cy==='nedc'?' (ancien cycle NEDC, optimiste'+(v.mj?')':' : ajoute une majoration)')+'.':'.')+mjT(v)+(v.cv>0?' Puissance fiscale estimée : '+v.cv+' CV, à vérifier case P.6 de ta carte grise.':' Pour les indemnités, indique ta puissance fiscale (case P.6 de la carte grise).')+' Si tu connais ta conso réelle, saisis-la ci-dessous.':v.e==='hr'?'Hybride rechargeable : la conso dépend de la recharge, saisis ta conso réelle ci-dessous.':v.cy==='nedc'?'Conso retenue : '+vcons(v)+' (ancien cycle d\'homologation NEDC, nettement optimiste)'+(v.mj?'.'+mjT(v):' : ajoute une majoration.'):v.e==='el'?'Conso homologuée WLTP (recharge comprise) : '+vcons(v)+(v.cv>0?', '+v.cv+' CV':'')+(v.m>0?', '+f(v.m,0)+' kg':'')+'.':'Conso retenue : '+vcons(v)+(v.sr==='e'?', estimée depuis la seule conso mixte WLTP du fichier espagnol (IDAE) : moins précise, souvent à 5 à 10 % près.':', moyenne des phases urbaine, route et voie rapide de l\'homologation WLTP.')+(v.mj?mjT(v):' En réel, compte souvent un peu plus : ajuste avec la majoration.');
   /* note limitée à 2 lignes (« Détails » pour la suite) et récents toujours dans le même ordre, véhicule choisi compris (surligné) : la page ne change pas de hauteur */
   const vi=$('vinfo');vi.classList.toggle('cl',!vX);$('vmore').hidden=!v||(!vX&&vi.scrollHeight<=vi.clientHeight+2);$('vmore').textContent=vX?'Moins':'Détails';$('vmore').setAttribute('aria-expanded',String(vX));
   const all=S.vehs||[],show=all.some(x=>!v||x.n!==v.n),cur=x=>!!v&&x.n===v.n;$('vrec').hidden=!show;
   $('vrec').innerHTML=show?'<span class="hint vrl">Récents :</span><div class="vrs">'+all.map((x,i)=>`<span class="vrc${cur(x)?' on':''}"><button class="chip${cur(x)?' on':''}" type="button" data-r="${i}" aria-pressed="${cur(x)}" title="${esc(x.n)}">${vIco(x.u,x.e)}${esc(x.n.replace(/ \(catalogue (\d{4}(?:–\d{4})?)\)/,' $1'))}</button><button class="vrx" type="button" data-rx="${i}" aria-label="Retirer ${esc(x.n)} des récents" title="Retirer des récents">×</button></span>`).join('')+'</div>':''}
 let vX=false;
 function applyVeh(M,v,pick,keep){const n=M?M.n+(M.avg?' (année non précisée)':M.y<2026?' (catalogue '+(M.y0<M.y?M.y0+'–'+M.y:M.y)+')':'')+' · '+enLab(v).toLowerCase()+(v.u?'':v.est?', moteur non précisé':v.ch?' '+v.ch+' ch':''):v.n;
-  const o={n,e:v.e,c:v.c,cv:v.cv,m:v.m,b:v.b,cy:v.cy||'wltp',est:v.est||null,u:v.u||'',src:v.src||'',mk:v.mk||'',mso:v.mso||'',sr:M&&M.sr||'',bus:v.u==='bus'||v.u==='deux-roues',creal:0,yr:M?M.y:v.yr||0,y0:M?(M.y0||M.y):v.y0||0,avg:M?!!M.avg:!!v.avg,mj:M?majSug(M,v):v.mj||0};S.veh=o;S.creal=0;{const c=String(S.maj||'0').trim();if(c===''||c==='0'||c===S.majauto){S.maj=String(o.mj);S.majauto=S.maj}}S.vehs=keep&&(S.vehs||[]).some(x=>x.n===o.n)?S.vehs.map(x=>x.n===o.n?o:x):[o,...(S.vehs||[]).filter(x=>x.n!==o.n)].slice(0,4);
+  const o={n,e:v.e,c:v.c,cv:v.cv,m:v.m,b:v.b,cy:v.cy||'wltp',est:v.est||null,u:v.u||'',src:v.src||'',mk:v.mk||'',mso:v.mso||'',sr:M&&M.sr||'',bus:v.u==='bus'||v.u==='deux-roues',rp:v.rp||'',creal:0,yr:M?M.y:v.yr||0,y0:M?(M.y0||M.y):v.y0||0,avg:M?!!M.avg:!!v.avg,mj:M?majSug(M,v):v.mj||0};S.veh=o;S.creal=0;{const c=String(S.maj||'0').trim();if(c===''||c==='0'||c===S.majauto){S.maj=String(o.mj);S.majauto=S.maj}}S.vehs=keep&&(S.vehs||[]).some(x=>x.n===o.n)?S.vehs.map(x=>x.n===o.n?o:x):[o,...(S.vehs||[]).filter(x=>x.n!==o.n)].slice(0,4);
   if(v.e==='el'){S.fuel='el';S.consoEl=f(v.c,1)}else if(v.e==='hr'){S.fuel='sp'}else{S.fuel=v.e==='go'?'go':'sp';S.conso=f(v.c,1)}
   if(v.cv>0)S.cv=String(Math.max(0,Math.min(4,v.cv-3)));if(v.m>0){S.mass=String(v.mk?v.m:Math.round(v.m/10)*10);S.mauto=S.mass}else if(S.mauto&&S.mass===S.mauto||S.mpt&&S.mass===S.mpt){S.mass='';S.mauto=S.mpt=''}
   $('veh').value=n;$('mass').value=S.mass;$('maj').value=S.maj;$('cv').value=S.cv;syncFuel();syncFm();vInfo();update();
@@ -1403,7 +1436,9 @@ $('veh').addEventListener('keydown',ev=>{const lb=$('vlb'),items=[...lb.querySel
 function vClick(li){const k=li.dataset.k,i=+k.slice(1);
   const go=st=>{vst=st;vact=1;vRender();$('vlb').scrollTop=0};
   const toEn=(it,g,prev)=>{if(it.vs.length===1&&!vEst(it.vs).length){vst=null;$('vlb').hidden=true;applyVeh(it.M,it.vs[0],true);return}go({l:'en',it,g,prev})};
-  if(k==='back'){const p=vst?vst.prev:null;if(p){vst=p;vact=p.prev!==undefined?1:-1;vRender()}else vOpen();return}
+  if(k==='back'){const p=vst?vst.prev:null;if(p&&(VM||p.l==='nk')){vst=p;vact=p.prev!==undefined?1:-1;vRender()}else vOpen();return}
+  if(k[0]==='k'){go({l:'nk',prev:vst||null});return}
+  if(k[0]==='q'){const v=VNK[i];if(!v)return;vst=null;$('vlb').hidden=true;applyVeh(null,v,true);return}
   if(k[0]==='b'){const br=vBrands()[i][0];go({l:'mo',br,gs:vOfBrand(br),prev:vst});return}
   if(k[0]==='g'){const fromBr=vst&&vst.l==='mo',g=(fromBr?vst.gs:vgs)[i];if(g.its.length>1)go({l:'pe',g,srch:!fromBr,prev:vst});else toEn(g.its[0],g,vst);return}
   if(k[0]==='a'){if(!vst||!vst.g)return;const g=vst.g,I=g.its.filter(r=>!r.M.u),vs=I.flatMap(r=>r.vs),ys=I.flatMap(r=>[r.M.y0||r.M.y,r.M.y]);
@@ -1417,6 +1452,7 @@ $('vlb').addEventListener('click',ev=>{const li=ev.target.closest('li[data-k]');
 $('vrec').addEventListener('click',ev=>{const xb=ev.target.closest('[data-rx]');if(xb){const i=+xb.dataset.rx,x=(S.vehs||[])[i];if(x){S.vehs.splice(i,1);if(S.veh&&S.veh.n===x.n){S.veh=null;$('veh').value='';if(S.majauto&&S.maj===S.majauto){S.maj='0';$('maj').value='0'}S.majauto=''}syncFm();vInfo();update()}return}
   const b=ev.target.closest('[data-r]'),x=b&&(S.vehs||[])[+b.dataset.r];if(x&&!(S.veh&&S.veh.n===x.n))applyVeh(null,x,true,true)});
 $('vmore').addEventListener('click',()=>{vX=!vX;vInfo()});
+$('vnk').addEventListener('click',()=>{loadVeh();$('veh').value='';$('veh').focus();vst={l:'nk',prev:{l:'br'}};vact=1;vRender();$('vlb').scrollTop=0});
 vInfo();
 $('conso').addEventListener('input',()=>{if(!CRSET)S.creal=0;S[isEl()?'consoEl':'conso']=$('conso').value;drawChips();update()});bind('ovr','ovr');bind('ovrR','ovrR');bind('mass','mass');bind('occ','occ');bind('load','load');
 $('fine').addEventListener('click',ev=>{const b=ev.target.closest('[data-sp="occ"]');if(!b)return;const i=$('occ'),v=Math.round(pn(i.value))||1;i.value=String(Math.max(1,Math.min(occMax(),v+(+b.dataset.d))));i.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -1509,7 +1545,24 @@ const isEl=()=>S.fuel==='el';
 /* Séparer la géométrie orientée (commune à tous les calculs) des choix de
    l'utilisateur. La clé de réglage |r désigne le retour de cette étape. */
 const edgeKey=(a,b)=>[a.e,a.f,b.e,b.f].join();
-function routesFor(a,b,key,ret){
+/* Retour : par défaut, la même route qu'à l'aller. Le retour est recalculé dans son propre sens (sens uniques
+   respectés, autre chaussée d'une route à chaussées séparées), en favorisant les tronçons pris à l'aller. Sans cela,
+   deux routes presque aussi rapides (N5 et D101 entre Le Gosier et Le Moule) donnent un aller par l'une et un retour par l'autre. */
+const SAME=.6,SAMEREF=.8,ENDM=1500;
+function sameWay(a,b,fw){
+  const ck='same|'+edgeKey(a,b)+'|'+pathSignature(fw);
+  if(cache.has(ck))return getRoute(ck);
+  const W=Float64Array.from(G.TE),refs=new Set();
+  /* les 1 500 premiers et derniers mètres restent libres : dans un bourg, on repart par la rue la plus directe */
+  let acc=0;
+  for(const [e,f0,f1] of fw.pc){const l=Math.abs(f1-f0)*G.EL[e],mid=acc+l/2;acc+=l;if(mid<ENDM||fw.l-mid<ENDM)continue;W[e]=G.TE[e]*SAME;if(G.REFS[G.ER[e]])refs.add(G.ER[e])}
+  if(refs.size)for(let e=0;e<G.m;e++)if(G.EO[e]&&W[e]===G.TE[e]&&refs.has(G.ER[e]))W[e]*=SAMEREF;
+  const r=route(a,b,true,W);
+  const same=r&&!r.loose?r:null;
+  cacheRoute(ck,same);
+  return same;
+}
+function routesFor(a,b,key,ret,fw){
   const ck='routes|'+edgeKey(a,b);
   if(!cache.has(ck)){
     const first=route(a,b,true);
@@ -1525,6 +1578,16 @@ function routesFor(a,b,key,ret){
     list.push(custom);
     list.nm.push('personnalisé');
     list.ids.push(ret?'cr':'c');
+  }
+  list.def=0;
+  if(ret&&fw&&fw.pc){
+    const same=sameWay(a,b,fw);
+    if(same){
+      const sig=pathSignature(same);
+      let j=base.findIndex(r=>pathSignature(r)===sig);
+      if(j<0){list.push(same);list.nm.push('même route qu’à l’aller');list.ids.push('m');j=list.length-1}
+      list.def=j;
+    }
   }
   return list;
 }
@@ -1637,12 +1700,23 @@ function compute(OV){
   const appendLeg=(a,b,fw=null)=>{
     const ret=!!fw,key=ret?fw.key+'|r':edgeKey(a,b);
     const separate=G.COMP[G.EA[a.e]]!==G.COMP[G.EA[b.e]];
-    const O=separate?null:routesFor(a,b,key,ret);
+    const O=separate?null:routesFor(a,b,key,ret,fw);
     if(!O){legs.push({a,b,ferry:true,ret,fw});if(!ret)ferry++;return}
-    const ai=Math.max(0,O.ids.indexOf(nid(sel(key)))),v=O[ai];
+    let chosen=O.ids.indexOf(nid(sel(key)));
+    /* « fN » : après une inversion, l'aller garde la route du trajet d'avant. C'est la variante N du sens inverse, reprise dans ce sens-ci. */
+    const kept=!ret&&chosen<0&&/^f\d+$/.test(String(sel(key)||''))?String(sel(key)):'';
+    if(kept){
+      const other=routesFor(b,a,edgeKey(b,a),false),X=other&&other[+kept.slice(1)],Y=X&&sameWay(a,b,X);
+      if(Y){
+        const sig=pathSignature(Y);
+        chosen=O.findIndex(r=>pathSignature(r)===sig);
+        if(chosen<0){O.push(Y);O.nm.push((other.nm[+kept.slice(1)]||'itinéraire')+' (route conservée)');O.ids.push(kept);chosen=O.length-1}
+      }
+    }
+    const ai=chosen<0?O.def:chosen,v=O[ai];
     const vs=O.length>1?O.map(sum):null,q=vs?vs[ai]:sum(v);
     const leg={a,b,...v,D:ret?null:v.pf.D,Z:ret?null:v.pf.Z,dp:q.dp,dm:q.dm,
-      lit:q.lit,key,O,AL:vs?O:null,ai,oid:O.ids[ai],vs,ret,fw};
+      lit:q.lit,key,O,AL:vs?O:null,ai,oid:O.ids[ai],auto:chosen<0,vs,ret,fw};
     legs.push(leg);
     loose=loose||v.loose;
     if(ret){DPR+=q.dp;DMR+=q.dm;FB+=q.fu;FLR+=bm*v.l;kmR+=v.l/1000}
@@ -1763,7 +1837,7 @@ function update(){
   {const pr=r.price,ce=x=>r.ok&&Number.isFinite(x*pr)?f(x*pr)+' €':'—';
   $('legs').innerHTML=r.legs.length?r.legs.map(g=>{const t=`${esc(g.a.n)} → ${esc(g.b.n)}`;
     const cc=v=>Math.round(v.lit*pr*100),lc=r.ok&&g.vs&&Number.isFinite(pr)?Math.min(...g.vs.map(cc)):NaN;
-    const nv=((S.cu||{})[g.key]||[]).length,sl=(g.AL&&g.vs&&!(r.ov>0)?`<select class="fld lsel" data-k="${esc(g.key)}" aria-label="Itinéraire ${t}${g.ret?' (retour)':''}">${g.vs.map((v,i)=>`<option value="${esc(g.AL.ids[i])}"${i===g.ai?' selected':''}>${esc(cap(g.AL.nm[i]))} · ${f(v.l/1000,1)} km · ${ce(v.lit)}${cc(v)>lc?' (+'+f((cc(v)-lc)/100)+' €)':''}${[i===0?'le plus rapide':'',cc(v)===lc?'le moins cher':'',g.AL[i].dc?'déconseillé':''].filter(Boolean).map(x=>' · '+x).join('')}</option>`).join('')}</select>`:'')+(nv?`<button class="lnk unv" type="button" data-unv="${esc(g.key)}">Retirer ${nv>1?'les '+nv+' passages':'le passage'} choisi${nv>1?'s':''} sur la carte</button>`:'');
+    const nv=((S.cu||{})[g.key]||[]).length,sl=(g.AL&&g.vs&&!(r.ov>0)?`<select class="fld lsel" data-k="${esc(g.key)}" aria-label="Itinéraire ${t}${g.ret?' (retour)':''}">${g.vs.map((v,i)=>`<option value="${esc(g.AL.ids[i])}"${i===g.ai?' selected':''}>${esc(cap(g.AL.nm[i]))} · ${f(v.l/1000,1)} km · ${ce(v.lit)}${cc(v)>lc?' (+'+f((cc(v)-lc)/100)+' €)':''}${[i===0?'le plus rapide':'',cc(v)===lc?'le moins cher':'',g.AL[i].dc?'déconseillé':'',g.ret&&i===g.O.def&&g.AL.ids[i]!=='m'?'même route qu’à l’aller':''].filter(Boolean).map(x=>' · '+x).join('')}</option>`).join('')}</select>`:'')+(nv?`<button class="lnk unv" type="button" data-unv="${esc(g.key)}">Retirer ${nv>1?'les '+nv+' passages':'le passage'} choisi${nv>1?'s':''} sur la carte</button>`:'');
     return `<tr${g.ret?' class="ret"':''}><td><span class="lgn">${t}${g.ret?' <small>retour</small>':''}</span>${sl}</td><td>${g.ferry?'Bateau (pas de liaison routière)':esc(g.roads.join(' · ')||'voirie locale')}</td><td class="n">${g.ferry?'—':f(g.l/1000,1)+' km'+(g.t>0&&!(r.ov>0)?'<small class="ld">'+fmtD(g.t)+'</small>':'')}</td><td class="n">${g.ferry?'—':'+'+f(g.dp,0)+' / −'+f(g.dm,0)+' m'}</td><td class="n">${!r.ok||g.ferry||r.ov>0?'—':ce(g.lit)}</td></tr>`}).join(''):`<tr><td colspan="5" class="mut">${G?'Aucun tronçon pour l\'instant.':'Chargement du réseau routier…'}</td></tr>`;
   const ft=[];if(r.legs.length>1||r.ov>0||r.reps>1){
     if(!r.noRoad&&(r.nA>1||r.ov>0))ft.push(`<tr><td colspan="2">Aller${r.ov>0?' (compteur)':''}</td><td class="n">${f(r.kmOut,1)} km${r.durA>0?'<small class="ld">'+fmtD(r.durA)+'</small>':''}</td><td class="n">+${f(r.DP,0)} / −${f(r.DM,0)} m</td><td class="n">${ce(r.litA)}</td></tr>`);
@@ -1811,13 +1885,15 @@ function drawAlts(r){
   card.dataset.direction=leg.ret?'back':'out';
   list.setAttribute('aria-label',(leg.ret?'Retour':'Aller')+' de '+leg.a.n+' à '+leg.b.n);
   const scope=r.reps>1?' pour '+r.reps+(S.rt?' allers-retours':' trajets'):S.rt?' aller-retour':'';
-  const keep=multi?'Autres tronçons inchangés.':S.rt?(leg.ret?'Aller inchangé.':'Retour inchangé.'):'';
+  // Tant que le retour n'a pas été choisi à part, il suit la route de l'aller : le prix d'une variante d'aller compte les deux sens.
+  const back=!leg.ret&&S.rt?r.legs.find(g=>g.fw===leg):null,follow=!!back&&!back.ferry&&back.auto;
+  const keep=S.rt&&!leg.ret?(follow?'Le retour suit la même route.':'Retour inchangé.')+(multi?' Autres tronçons inchangés.':''):multi?'Autres tronçons inchangés.':S.rt?'Aller inchangé.':'';
   const title=multi?'ce tronçon':leg.ret?'le retour':'l’aller';
   $('routeInfo').textContent=(ways.hidden&&sel.hidden&&legs.length===1&&r.legs.length>1?
     leg.a.n+' → '+leg.b.n+'. ':'')+'Distance et durée pour '+title+'. Prix total'+scope+'. '+keep;
   const rows=leg.vs.map((v,i)=>{
     const option=leg.O[i];
-    const total=i===leg.ai?r.cost:Math.max(0,r.lit+(v.lit-leg.lit)*r.reps)*r.price;
+    const total=i===leg.ai?r.cost:follow?compute({[leg.key]:leg.O.ids[i]}).cost:Math.max(0,r.lit+(v.lit-leg.lit)*r.reps)*r.price;
     return {i,v,option,total,cents:Math.round(total*100)};
   });
   const min=Math.min(...rows.map(x=>x.cents)),max=Math.max(...rows.map(x=>x.cents));
@@ -1829,6 +1905,7 @@ function drawAlts(r){
     if(cents===min&&min!==max)marks.push('Moins cher');
     if(v.l===shortest&&!marks.length)marks.push('Plus court');
     if(option.dc)marks.push('Détour');
+    if(leg.ret&&i===leg.O.def&&leg.O.ids[i]!=='m')marks.push('Même route qu’à l’aller');
     const name=leg.O.nm[i]||'Itinéraire '+(i+1);
     const delta=cents-min;
     return `<button type="button" class="alt${checked?' on':''}" data-a="${i}" role="radio" aria-checked="${checked}" tabindex="${checked?0:-1}">
@@ -1879,7 +1956,7 @@ function pickRoute(i){
   if(!R?.ok)return;
   const leg=choiceLegs(R).find(g=>g.key===choiceKey);
   if(!leg||i===leg.ai||!leg.O.ids[i])return;
-  S.av[leg.key]=leg.O.ids[i];
+  if(leg.ret&&i===leg.O.def)delete S.av[leg.key];else S.av[leg.key]=leg.O.ids[i];
   update();frameRoute();
   $('alts').querySelector('.on')?.focus({preventScroll:true});
 }
@@ -1896,7 +1973,7 @@ $('alts').addEventListener('keydown',ev=>{
 });
 /* détail du trajet : itinéraire choisi tronçon par tronçon (le retour à part) */
 $('legs').addEventListener('click',ev=>{const b=ev.target.closest('[data-unv]');if(b)unVia(b.dataset.unv,-1)});
-$('legs').addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k;S.av={...(S.av||{}),[k]:s.value};update();frameRoute();
+$('legs').addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k,g=R&&R.legs.find(x=>x.key===k);S.av={...(S.av||{}),[k]:s.value};if(g&&g.ret&&g.O.ids[g.O.def]===s.value)delete S.av[k];update();frameRoute();
   const n=[...document.querySelectorAll('#legs select[data-k]')].find(x=>x.dataset.k===k);if(n)n.focus({preventScroll:true})});
 /* remise à zéro : par bloc (bouton ↺ en tête du bloc) ou de tous les réglages (carte du résultat) ; le trajet est gardé, « Annuler » rétablit */
 function rzDef(k){return k==='iti'?{rt:false,dt:false,reps:'1',jpm:'20',av:{},cu:{}}:k==='veh'?{fuel:'sp',price:{sp:defP('sp'),go:defP('go'),el:defP('el')},conso:'7',consoEl:'16',maj:'0',ovr:'',ovrR:'',relief:true,mass:'1400',occ:'1',load:'',veh:null,mauto:'',mpt:'',creal:0}:
@@ -2005,7 +2082,7 @@ $('monthly').onclick=()=>{
   field.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
 };
 /* retours (bug, manque, idée) : par e-mail ; la messagerie de la personne s'ouvre avec le message prêt, rien n'est envoyé sans elle */
-const FBM='gwadakm@usako.net',FBV='2026-12-12 (v90)';let fbxEd=false;
+const FBM='gwadakm@usako.net',FBV='2026-12-12 (v91)';let fbxEd=false;
 function fbTech(){const mm=q=>matchMedia(q).matches,inC=(()=>{try{return window.top!==window}catch(e){return true}})();
   return ['Version du site : '+FBV,'Navigateur : '+navigator.userAgent,'Fenêtre : '+innerWidth+' × '+innerHeight+' px · écran '+screen.width+' × '+screen.height+' · densité '+devicePixelRatio,
     'Thème : '+(thCur()==='dark'?'sombre':'clair')+(document.documentElement.dataset.gk?' (choisi)':'')+' · tactile : '+(mm('(pointer:coarse)')?'oui':'non')+' · couleurs du terrain : '+(S.sol!==false?'oui':'non'),'Ouvert '+(inC?'dans une page intégrée (Claude)':'sur '+location.hostname)].join('\n')}
@@ -2062,7 +2139,7 @@ $('favs').onclick=()=>{const r=R;if(!r||!r.ok)return;const typed=$('favn').value
     $('favm').textContent='Ce nom existe déjà. Confirme son remplacement ou choisis un autre nom.';return
   }
   clearReplace();
-  const routes=r.legs.filter(g=>g.key).map(g=>({key:g.key,id:g.oid,via:g.cu?S.cu[g.key].map(p=>({...p})):null,signature:g.oid==='v0'||g.cu?null:pathSignature(g)}));
+  const routes=r.legs.filter(g=>g.key).map(g=>{const auto=g.ret&&g.auto;return {key:g.key,id:auto?'auto':g.oid,via:g.cu&&!auto?S.cu[g.key].map(p=>({...p})):null,signature:auto||g.cu||!g.ret&&g.oid==='v0'?null:pathSignature(g)}});
   T.fav=[{name,rt:!!S.rt,dt:!!S.dt,reps:r.reps,jpm:r.jpm,meter:r.ov>0?S.ovr:'',meterR:S.rt&&r.ov>0?S.ovrR:'',routes,stops:r.st.map(s=>({n:s.n,x:s.x,y:s.y,ty:s.ty,c:s.c,free:!!s.free}))},...T.fav.filter(v=>v.name!==name)];
   if(!tsave()){T.fav=previous;flash($('favm'),'Enregistrement impossible. Vérifie le stockage du navigateur.');return}
   $('favn').value='';flash($('favm'),'Enregistré.');drawTools()};
@@ -2086,7 +2163,10 @@ function restoreRoutes(fav){
       S.cu[key]=saved.via.map(({x,y})=>({x,y}));
       if(cust(key,a,b))S.av[key]=ret?'cr':'c';
       else{delete S.cu[key];missing=true}
-    }else if(saved.id!=='v0'){
+    }else if(!ret&&/^f\d+$/.test(String(saved.id))){
+      S.av[key]=saved.id;
+    }else if(saved.signature){
+      // Sans signature : itinéraire par défaut (aller le plus rapide, retour par la même route).
       const i=leg.O.findIndex(v=>pathSignature(v)===saved.signature);
       if(i>=0)S.av[key]=leg.O.ids[i];else missing=true;
     }
@@ -2207,6 +2287,7 @@ select.fld{appearance:none;-webkit-appearance:none;padding-right:36px;text-overf
 /* liste des lieux : toute la largeur de la ligne (par-dessus les boutons ↑ ×), noms moins coupés */
 .stops .lbx{right:-100px}
 /* menu véhicule : retour, estimation sans moteur */
+.vnk{display:block;margin:-2px 0 0;padding:8px 2px;text-align:left}.vnk[hidden]{display:none}
 .lbx li.bk{color:var(--route);font-weight:600}.lbx li.est{box-shadow:inset 3px 0 0 var(--route)}
 /* résultat : indemnités sous un trait, cadre seul */
 .ext .exth{grid-column:1/-1;margin:6px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-size:13px;font-weight:600;opacity:.9}

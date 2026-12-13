@@ -65,10 +65,12 @@ async function engine(page, url) {
     }
     function check(stops) {
       const title = stops.map(s => s.n).join(' → ');
-      function run(list,rt) {
+      function run(list,rt,fastestBack) {
         S.stops = list;
         S.rt = rt;
-        const r = compute();
+        let r = compute();
+        // Retour choisi à part : le plus rapide de son sens, sans lien avec l'aller.
+        if (fastestBack) r = compute(Object.fromEntries(r.legs.filter(g => g.ret).map(g => [g.key,'v0'])));
         if (!r.ok || r.ferry || r.loose) throw Error(title + ' : tracé invalide');
         for (const g of r.legs) {
           for (const [e,start,end] of g.pc) {
@@ -79,15 +81,38 @@ async function engine(page, url) {
       }
       const back = stops.slice().reverse();
       const a = run(stops,false), b = run(back,false);
-      for (const [r,out,ret] of [[run(stops,true),a,b],[run(back,true),b,a]]) {
-        function near(key,x,y) {
-          if (!(Math.abs(x-y) < 1e-6)) throw Error(title + ' ' + key + ' : ' + x + ' / ' + y);
-        }
+      function near(key,x,y) {
+        if (!(Math.abs(x-y) < 1e-6)) throw Error(title + ' ' + key + ' : ' + x + ' / ' + y);
+      }
+      // Un retour choisi « le plus rapide » vaut le trajet simple inverse.
+      for (const [r,out,ret] of [[run(stops,true,true),a,b],[run(back,true,true),b,a]]) {
         for (const k of ['total','cost','dur','lit']) near(k,r[k],a[k]+b[k]);
         for (const k of ['DP','DM']) {
           near(k,r[k],out[k]);
           near(k+'R',r[k+'R'],ret[k]);
         }
+      }
+      // Par défaut, le retour suit la route de l'aller, dans son propre sens.
+      for (const [r,out] of [[run(stops,true),a],[run(back,true),b]]) {
+        const go = r.legs.filter(g => !g.ret), ret = r.legs.filter(g => g.ret);
+        for (const k of ['km','DP','DM']) near(k,r[k],out[k]);
+        near('total',r.total,r.km+r.kmR);
+        near('lit',r.lit,r.legs.reduce((s,g) => s+g.lit,0));
+        near('cost',r.cost,r.lit*r.price);
+        near('dur',r.dur,r.legs.reduce((s,g) => s+g.t,0));
+        near('DPR',r.DPR,ret.reduce((s,g) => s+g.dp,0));
+        if (!ret.every(g => g.auto && g.ai === g.O.def)) throw Error(title + ' : retour non automatique');
+        if (Math.abs(r.kmR-r.km) > Math.max(2,.08*r.km)) throw Error(title + ' : retour par une autre route ' + r.km + ' / ' + r.kmR);
+        const used = new Map();
+        let shared = 0, opposite = 0;
+        for (const g of go) for (const [e,s,t] of g.pc) used.set(e,(used.get(e)||0)+Math.abs(t-s)*G.EL[e]);
+        for (const g of ret) for (const [e,s,t] of g.pc) {
+          const l = Math.abs(t-s)*G.EL[e];
+          if (used.has(e)) shared += Math.min(l,used.get(e));
+          else if (G.EO[e]) opposite += l;
+        }
+        // Hors sens uniques (autre chaussée, rues de bourg), le retour reprend les tronçons de l'aller.
+        if (r.kmR*1000-shared-opposite > Math.max(2500,.05*r.kmR*1000)) throw Error(title + ' : retour hors de la route de l’aller');
         const billed = Math.round(r.total*10)/10;
         near('distance facturée',kmF(r),billed);
         near('tarif appliqué',r.frais,Math.round(billed*60)/100);
@@ -119,9 +144,13 @@ async function engine(page, url) {
     update();
     const [out,back] = testKm.R.legs;
     if (!out.AL || out.AL.length < 2) throw Error('Aucune variante pour le test');
+    // Le retour suit l'aller tant qu'il n'a pas été choisi à part ; choisi, il ne bouge plus.
     const changed = compute({[out.key]:out.O.ids[1]});
-    if (changed.legs[1].oid !== back.oid || changed.legs[1].l !== back.l)
-      throw Error('Changer l’aller modifie le retour');
+    if (Math.abs(changed.legs[1].l-changed.legs[0].l) > Math.max(2000,.08*changed.legs[0].l))
+      throw Error('Le retour ne suit pas la variante d’aller');
+    const fixed = compute({[back.key]:'v0'}), moved = compute({[out.key]:out.O.ids[1],[back.key]:'v0'});
+    if (moved.legs[1].oid !== 'v0' || moved.legs[1].l !== fixed.legs[1].l)
+      throw Error('Changer l’aller modifie un retour choisi');
     const pts = [0.25,0.62].map(f => {
       const [x,y] = out.pts[Math.floor(f*out.pts.length)];
       return {x,y};
@@ -176,6 +205,9 @@ async function smoke(browser,url,errors) {
   const round = await total();
   assert.match(round[0],/^\d/);
   assert.match(round[1],/€/);
+  // Inverser garde la même route : même total, puis retour à l'état de départ.
+  await p.click('#swap');
+  assert.deepEqual(await total(),round);
   await p.click('#swap');
   assert.deepEqual(await total(),round);
   await p.click('#chooseRoute summary');
