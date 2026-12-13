@@ -4,7 +4,8 @@ const C='gwada-km';
 const ROOT=new URL(self.registration.scope);
 const ROUTES='routes.json?v=a8645db35a';
 const OPTIONAL=['sol.json?v=236aa16759','sol2.json?v=3e0eff00e1','reperes2.json?v=f584a5be77',
-  'manifest.webmanifest','icone-192.png','icone-512.png','favicon.ico',
+  'manifest.webmanifest?v=b2','favicon.ico?v=b2','icone-180.png?v=b2',
+  'icone-192.png?v=b2','icone-512.png?v=b2','icone-masque-512.png?v=b2',
   ...[400,500,600,700].map(n=>'fonts/barlow-latin-'+n+'-normal.woff2'),
   ...[600,700].map(n=>'fonts/barlow-semi-condensed-latin-'+n+'-normal.woff2')];
 const PINNED=new Set([ROUTES,...OPTIONAL,'vehicules.json?v=783a410fb5','relief.webp?v=49f419aed2']
